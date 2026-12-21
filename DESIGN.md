@@ -1,0 +1,41 @@
+# Design system del sito "Regate in Italia"
+
+Riferimento scelto da Michele il 22/12/2026: lo stile di caibo.it (CAI Bologna).
+Prendiamo solo lo stile: niente logo, nome o immagini del CAI. Al posto delle curve di livello
+usiamo le **batimetriche**, cioè le linee di profondità del mare.
+
+## Colori
+| Nome | Hex | Uso |
+|---|---|---|
+| Blu notte | `#13304A` | barra, eroe, fasce scure, titoli, tessere data |
+| Blu notte 2 | `#1D4466` / `#2C5A80` | batimetriche sul blu, paesi vicini sulla mappa |
+| Blu mare | `#0E60C6` | marchio, fuoco della tastiera, regate nazionali |
+| Rosso | `#BC0000` | date, categorie, boe sulla mappa (unico accento) |
+| Testo | `#4D4D4D` | testo corrente |
+| Bianco / Bianco fantasma / Carta | `#FFFFFF` / `#F8F8FF` / `#F2F2F2` | fasce alternate |
+| Righe | `#D2D3D5` | separatori, bordi dei filtri |
+
+## Caratteri
+Solo **Titillium Web** (300, 400, 600, 700). Testo 17px con interlinea 1,68.
+Titoli in peso 500 e in blu notte, con il titolo dell'eroe a 600.
+Corsivo 300 per i nomi dei mari sulla mappa.
+
+## Elementi
+- **Titoli di sezione** centrati, con una grande parola in filigrana dietro (`data-filigrana`), al 6% di opacità.
+- **Pulsanti** a filo: bordo da 1px, angoli quasi vivi (2px), testo 14px grassetto. Al passaggio del mouse si riempiono di blu notte.
+- **Moduli** con la sola riga sotto e l'etichetta sopra.
+- **Tessera data**: quadrato blu notte con giorno della settimana, giorno e mese. Le regate da confermare hanno la tessera tratteggiata grigia.
+- **Fila "prossime"**: data in rosso e titolo sotto, come la fila delle notizie di caibo.it.
+- **Batimetriche** (`.batimetria.scura` o `.chiara`): disegnate da `app.js` come immagine di sfondo, con linee sottili al 7-10% di opacità.
+  - Nella mappa le batimetriche seguono la costa: tratti larghi coperti da tratti più stretti del colore del mare.
+- Alternanza delle fasce:
+  1. eroe blu con batimetriche;
+  2. bianco;
+  3. carta con batimetriche;
+  4. bianco fantasma;
+  5. piede blu con batimetriche.
+
+## Cosa evitare
+- Ombre sulle schede, angoli molto arrotondati e sfumature.
+- Altri colori di accento oltre al rosso.
+- Foto prese da altri siti.

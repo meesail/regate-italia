@@ -5,10 +5,10 @@
   const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const MESI = ["gennaio","febbraio","marzo","aprile","maggio","giugno","luglio","agosto","settembre","ottobre","novembre","dicembre"];
   const TIPI = [
-    { k: "offshore", t: "Altura e offshore", c: "#e63323" },
-    { k: "nazionale", t: "Regate nazionali e d'area", c: "#5b7bff" },
-    { k: "club", t: "Regate di club", c: "#0f8a8a" },
-    { k: "veleggiata", t: "Veleggiate", c: "#f0a400" },
+    { k: "offshore", t: "Altura e offshore", c: "#bc0000" },
+    { k: "nazionale", t: "Regate nazionali e d'area", c: "#0e60c6" },
+    { k: "club", t: "Regate di club", c: "#2e8b6e" },
+    { k: "veleggiata", t: "Veleggiate", c: "#d99a00" },
     { k: "epoca", t: "Vele d'epoca", c: "#8a5a2b" },
   ];
   const tipoDi = k => TIPI.find(t => t.k === k) || TIPI[1];
@@ -73,21 +73,28 @@
 
   // ---- lista
   let visibili = [];
+  const GIORNI = ["dom", "lun", "mar", "mer", "gio", "ven", "sab"];
+  const tessera = r => {
+    if (!r.confermata) return `<div class="tessera attesa"><small>2027</small><b>da conf.</b></div>`;
+    const x = giorno(r.date[0][0]), y = giorno(r.date[0][1]);
+    const stesso = x.getMonth() === y.getMonth();
+    const g = +x === +y ? `${x.getDate()}` : stesso ? `${x.getDate()}-${y.getDate()}` : `${x.getDate()}/${y.getDate()}`;
+    return `<div class="tessera"><small>${GIORNI[x.getDay()]}</small><b${g.length > 3 ? ' class="lungo"' : ""}>${esc(g)}</b><small>${esc(MESI[x.getMonth()].slice(0, 3))}${stesso ? "" : "-" + esc(MESI[y.getMonth()].slice(0, 3))}</small></div>`;
+  };
   const riga = r => {
     const t = tipoDi(r.tipo);
-    let data;
-    if (r.confermata) { const b = breve(r.date); data = `${esc(b.g)}<small>${esc(b.m)}</small>`; }
-    else data = `Da confermare${r.date2026.length ? `<small>nel 2026: ${esc(testoDate(r.date2026))}</small>` : ""}`;
+    const quando = r.confermata
+      ? (r.date.length > 1 ? `${r.date.length} giornate: ${testoDate(r.date)}` : "")
+      : (r.date2026.length ? `Nel 2026: ${testoDate(r.date2026)}` : "");
     const tags = [
-      `<span class="tag" style="--c:${t.c}"><i></i>${esc(t.t)}</span>`,
       r.distanza ? `<span class="tag">${esc(r.distanza)}</span>` : "",
       r.x2 ? `<span class="tag">X2</span>` : "",
-      r.confermata ? `<span class="tag conf">Data 2027 confermata</span>` : "",
     ].join("");
-    return `<li class="r${r.confermata ? "" : " attesa"}" data-id="${esc(r.id)}">
-      <div class="r-data">${data}</div>
-      <div><button type="button" class="r-nome" data-id="${esc(r.id)}">${esc(r.nome)}</button>
-        <span class="r-luogo">${esc(r.luogo)}, ${esc(r.regione)}. ${esc(r.mare)}</span></div>
+    return `<li class="r" data-id="${esc(r.id)}">
+      ${tessera(r)}
+      <div><span class="r-cat" style="--c:${t.c}"><i></i>${esc(t.t)}</span>
+        <button type="button" class="r-nome" data-id="${esc(r.id)}">${esc(r.nome)}</button>
+        <span class="r-luogo"><em>${esc(r.luogo)}</em>, ${esc(r.regione)}, ${esc(r.mare)}${quando ? `. ${esc(quando)}` : ""}</span></div>
       <div class="r-tag">${tags}</div></li>`;
   };
 
@@ -125,7 +132,12 @@
   const ETICHETTE = { "Caorle": [0, -22, "middle"], "Trieste": [22, 30, "start"] };
   const svg = $("mappa");
   svg.setAttribute("viewBox", `0 0 ${W.toFixed(0)} ${H.toFixed(0)}`);
-  svg.insertAdjacentHTML("beforeend",
+  // batimetriche: tratti larghi lungo le coste, coperti da tratti appena piu' stretti color mare
+  const terre = [...M.esteri, M.italia, ...M.isole].map(percorso);
+  const iso = [170, 120, 80, 48, 22].map(w => terre.map(d =>
+    `<path class="m-iso" d="${d}" stroke="#2c5a80" stroke-width="${w}"/>`).join("") + terre.map(d =>
+    `<path class="m-iso" d="${d}" stroke="#13304a" stroke-width="${w - 3}"/>`).join("")).join("");
+  svg.insertAdjacentHTML("beforeend", iso +
     M.esteri.map(p => `<path class="m-est" d="${percorso(p)}"/>`).join("") +
     [M.italia, ...M.isole].map(p => `<path class="m-ita" d="${percorso(p)}"/>`).join("") +
     M.mari.map(m => `<text class="m-mare" x="${px(m.lon)}" y="${py(m.lat)}" text-anchor="middle" transform="rotate(${m.r} ${px(m.lon)} ${py(m.lat)})">${esc(m.nome)}</text>`).join("") +
@@ -184,10 +196,10 @@
       ["Organizza", esc(r.organizza)],
     ].filter(([, v]) => v).map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join("");
     const az = [
-      r.url ? `<a class="primo" href="${esc(r.url)}" target="_blank" rel="noopener">Sito ufficiale (${esc(dom)})</a>` : "",
-      ...(r.confermata ? r.date.map((d, i) => `<a href="${esc(gcal(r, d))}" target="_blank" rel="noopener">Aggiungi a Google Calendar${r.date.length > 1 ? ` (${i + 1})` : ""}</a>`) : []),
-      r.confermata ? `<a href="data:text/calendar;charset=utf-8,${encodeURIComponent(ics(r))}" download="${esc(r.id)}.ics">Scarica .ics</a>` : "",
-      `<button type="button" id="copia">Copia il link</button>`,
+      r.url ? `<a class="bottone primo" href="${esc(r.url)}" target="_blank" rel="noopener">Sito ufficiale (${esc(dom)})</a>` : "",
+      ...(r.confermata ? r.date.map((d, i) => `<a class="bottone" href="${esc(gcal(r, d))}" target="_blank" rel="noopener">Aggiungi a Google Calendar${r.date.length > 1 ? ` (${i + 1})` : ""}</a>`) : []),
+      r.confermata ? `<a class="bottone" href="data:text/calendar;charset=utf-8,${encodeURIComponent(ics(r))}" download="${esc(r.id)}.ics">Scarica .ics</a>` : "",
+      `<button type="button" class="bottone" id="copia">Copia il link</button>`,
     ].join("");
     $("sk").innerHTML = `<div class="sk-testa"><h2 id="sk-nome">${esc(r.nome)}</h2><p>${r.confermata ? esc(testoDate(r.date)) + " 2027" : "Data 2027 da confermare"}</p></div>
       <div class="sk-corpo"><dl>${dl}</dl><div class="azioni">${az}</div>
@@ -227,9 +239,46 @@
   $("n-tot").textContent = R.length;
   $("n-conf").textContent = R.filter(r => r.confermata).length;
   if (META.controllo) $("controllo").textContent = META.controllo;
-  const pross = R.filter(r => r.confermata).flatMap(r => r.date.map(d => ({ r, d })))
-    .filter(x => giorno(x.d[1]) >= oggi).sort((a, b) => giorno(a.d[0]) - giorno(b.d[0]))[0];
-  if (pross) $("prossima").innerHTML = `Prossima data confermata: <a href="#r-${esc(pross.r.id)}">${esc(pross.r.nome)}</a>, ${esc(intervallo(pross.d))} a ${esc(pross.r.luogo)}.`;
+  const prossime = R.filter(r => r.confermata).flatMap(r => r.date.slice(0, 1).map(d => ({ r, d })))
+    .filter(x => giorno(x.d[1]) >= oggi).sort((a, b) => giorno(a.d[0]) - giorno(b.d[0])).slice(0, 5);
+  $("prossime").innerHTML = prossime.map(({ r, d }) =>
+    `<li><time datetime="${esc(d[0])}">${esc(intervallo(d))} 2027</time><a href="#r-${esc(r.id)}">${esc(r.nome)}</a></li>`).join("");
+
+  // batimetriche di sfondo: curve di livello di un fondale inventato (rumore + marching squares)
+  const fondale = (scura, seme) => {
+    const W = 1400, H = 900, S = 10, c = document.createElement("canvas");
+    c.width = W; c.height = H;
+    const x = c.getContext("2d"); if (!x) return "";
+    let a = seme; const rnd = () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+    const ottave = [[180, 1], [90, .45], [45, .2]].map(([p, amp]) => {
+      const gw = Math.ceil(W / p) + 2, gh = Math.ceil(H / p) + 2, g = Array.from({ length: gw * gh }, rnd);
+      return { p, amp, gw, g };
+    });
+    const liscia = t => t * t * (3 - 2 * t);
+    const val = (px, py) => ottave.reduce((s, o) => {
+      const fx = px / o.p, fy = py / o.p, ix = Math.floor(fx), iy = Math.floor(fy), tx = liscia(fx - ix), ty = liscia(fy - iy);
+      const v = (i, j) => o.g[(iy + j) * o.gw + ix + i];
+      return s + o.amp * ((v(0, 0) * (1 - tx) + v(1, 0) * tx) * (1 - ty) + (v(0, 1) * (1 - tx) + v(1, 1) * tx) * ty);
+    }, 0);
+    const cw = W / S + 1, ch = H / S + 1, z = new Float32Array(cw * ch);
+    for (let j = 0; j < ch; j++) for (let i = 0; i < cw; i++) z[j * cw + i] = val(i * S, j * S);
+    x.strokeStyle = scura ? "rgba(255,255,255,.07)" : "rgba(19,48,74,.10)";
+    x.lineWidth = 1.3; x.lineCap = "round"; x.beginPath();
+    for (let L = .3; L < 1.6; L += .065) for (let j = 0; j < ch - 1; j++) for (let i = 0; i < cw - 1; i++) {
+      const q = [z[j * cw + i], z[j * cw + i + 1], z[(j + 1) * cw + i + 1], z[(j + 1) * cw + i]];
+      const k = (q[0] > L) | (q[1] > L) << 1 | (q[2] > L) << 2 | (q[3] > L) << 3;
+      if (k === 0 || k === 15) continue;
+      const X = i * S, Y = j * S, f = (u, v) => (L - u) / (v - u);
+      const e = [[X + S * f(q[0], q[1]), Y], [X + S, Y + S * f(q[1], q[2])], [X + S * f(q[3], q[2]), Y + S], [X, Y + S * f(q[0], q[3])]];
+      const seg = { 1: [[3, 0]], 2: [[0, 1]], 3: [[3, 1]], 4: [[1, 2]], 5: [[3, 0], [1, 2]], 6: [[0, 2]], 7: [[3, 2]], 8: [[2, 3]], 9: [[0, 2]], 10: [[0, 1], [2, 3]], 11: [[1, 2]], 12: [[1, 3]], 13: [[0, 1]], 14: [[0, 3]] }[k];
+      for (const [m, n] of seg) { x.moveTo(...e[m]); x.lineTo(...e[n]); }
+    }
+    x.stroke();
+    try { return `url(${c.toDataURL("image/png")})`; } catch (err) { return ""; }
+  };
+  const sfondi = { scura: fondale(true, 7), chiara: fondale(false, 19) };
+  document.querySelectorAll(".batimetria").forEach(el =>
+    el.style.setProperty("--bati", sfondi[el.classList.contains("scura") ? "scura" : "chiara"] || "none"));
 
   // filtri ricordati (solo comodità di chi guarda)
   try {
