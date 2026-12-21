@@ -1,0 +1,242 @@
+"""Genera regate.js (dati pubblici del sito) dal foglio "Calendario regate".
+
+Ingresso (in data/):
+  foglio-valori.json  risultato di get_values  calendario!A1:L102
+  foglio-link.json    risultato di get_spreadsheet calendario!L2:L102 (hyperlink)
+Uscita:
+  regate.js           window.REGATE = [...]  (solo campi pubblici)
+
+Escluse di proposito: Note (K), Coefficiente (G), Partecipazioni (M/N/O).
+Le date 2027 non si deducono mai: se J e' vuota la regata e' "da confermare".
+Uso:  python build.py
+"""
+import json, re, sys, unicodedata
+from datetime import date
+from pathlib import Path
+
+QUI = Path(__file__).parent
+DATI = QUI / "data"
+CONTROLLO = "22/12/2026"  # data dell'ultimo controllo delle fonti
+
+MESI = ["gennaio", "febbraio", "marzo", "aprile", "maggio", "giugno", "luglio",
+        "agosto", "settembre", "ottobre", "novembre", "dicembre"]
+
+# localita' del foglio -> (nome pubblico, regione, lon, lat)
+LUOGHI = {
+    "Alassio": ("Alassio", "Liguria", 8.17, 44.00),
+    "Anzio": ("Anzio", "Lazio", 12.63, 41.45),
+    "Bari": ("Bari", "Puglia", 16.87, 41.13),
+    "Brindisi": ("Brindisi", "Puglia", 17.95, 40.64),
+    "Caorle": ("Caorle", "Veneto", 12.88, 45.60),
+    "Capo d'Orlando": ("Capo d'Orlando", "Sicilia", 14.75, 38.16),
+    "Chioggia": ("Chioggia", "Veneto", 12.28, 45.22),
+    "Compagnia della Vela A.S.D. - Sede Sociale": ("Venezia", "Veneto", 12.34, 45.43),
+    "Duino": ("Duino", "Friuli Venezia Giulia", 13.60, 45.77),
+    "Fiumicino": ("Fiumicino", "Lazio", 12.23, 41.77),
+    "Forio": ("Forio d'Ischia", "Campania", 13.86, 40.74),
+    "Gaeta": ("Gaeta", "Lazio", 13.57, 41.21),
+    "Genova": ("Genova", "Liguria", 8.93, 44.41),
+    "Imperia": ("Imperia", "Liguria", 8.03, 43.88),
+    "La Spezia": ("La Spezia", "Liguria", 9.83, 44.10),
+    "Lignano Sabbiadoro": ("Lignano Sabbiadoro", "Friuli Venezia Giulia", 13.14, 45.67),
+    "Livorno": ("Livorno", "Toscana", 10.31, 43.55),
+    "Manfredonia": ("Manfredonia", "Puglia", 15.92, 41.63),
+    "Marina Monfalcone": ("Monfalcone", "Friuli Venezia Giulia", 13.53, 45.80),
+    "Marina di Carrara": ("Marina di Carrara", "Toscana", 10.04, 44.04),
+    "Marina di Ravenna": ("Marina di Ravenna", "Emilia-Romagna", 12.28, 44.48),
+    "Monfalcone": ("Monfalcone", "Friuli Venezia Giulia", 13.53, 45.80),
+    "Monte Argentario": ("Monte Argentario", "Toscana", 11.12, 42.43),
+    "Napoli": ("Napoli", "Campania", 14.25, 40.83),
+    "Palermo": ("Palermo", "Sicilia", 13.36, 38.12),
+    "Pescara": ("Pescara", "Abruzzo", 14.22, 42.46),
+    "Porto Civitanova": ("Civitanova Marche", "Marche", 13.73, 43.31),
+    "Porto di Civitanova Marche": ("Civitanova Marche", "Marche", 13.73, 43.31),
+    "Porto Santo Stefano": ("Porto Santo Stefano", "Toscana", 11.12, 42.44),
+    "Porto Turistico Riva di Traiano": ("Riva di Traiano (Civitavecchia)", "Lazio", 11.82, 42.06),
+    "Portofino": ("Portofino", "Liguria", 9.21, 44.30),
+    "Portopiccolo Sistiana": ("Portopiccolo Sistiana", "Friuli Venezia Giulia", 13.62, 45.77),
+    "Punta Ala": ("Punta Ala", "Toscana", 10.74, 42.81),
+    "Rimini": ("Rimini", "Emilia-Romagna", 12.57, 44.07),
+    "Saint-Tropez": ("Saint-Tropez", "Francia", 6.64, 43.27),
+    "San Benedetto del Tronto": ("San Benedetto del Tronto", "Marche", 13.88, 42.95),
+    "San Felice Circeo": ("San Felice Circeo", "Lazio", 13.09, 41.23),
+    "San Vincenzo": ("San Vincenzo", "Toscana", 10.54, 43.09),
+    "Santa Maria di Leuca": ("Santa Maria di Leuca", "Puglia", 18.36, 39.80),
+    "Santa Marina Salina": ("Santa Marina Salina", "Sicilia", 14.87, 38.56),
+    "Senigallia": ("Senigallia", "Marche", 13.22, 43.72),
+    "Siracusa": ("Siracusa", "Sicilia", 15.29, 37.07),
+    "Talamone": ("Talamone", "Toscana", 11.14, 42.55),
+    "Taranto": ("Taranto", "Puglia", 17.23, 40.47),
+    "Torre Annunziata": ("Torre Annunziata", "Campania", 14.45, 40.75),
+    "Torre del Greco": ("Torre del Greco", "Campania", 14.37, 40.78),
+    "Trieste": ("Trieste", "Friuli Venezia Giulia", 13.76, 45.65),
+    "Venezia": ("Venezia", "Veneto", 12.34, 45.43),
+    "Viareggio": ("Viareggio", "Toscana", 10.25, 43.87),
+    "Yacht Club Adriaco": ("Trieste", "Friuli Venezia Giulia", 13.76, 45.65),
+    "Yacht Club Venezia": ("Venezia", "Veneto", 12.34, 45.43),
+}
+
+# testo della cella Link senza URL -> sito ufficiale gia' presente nel foglio
+LINK_DA_TESTO = {
+    "Società Triestina della Vela": "https://stv.ts.it/",
+    "Yacht Club Monfalcone": "https://www.ycmonfalcone.com/",
+    "Yacht Club Adriaco": "https://ycadriaco.it/",
+}
+
+
+# testo del link -> nome pulito del circolo (i testi che sono solo il nome della regata si scartano)
+ORGANIZZA_FIX = {
+    "Est105 - Cus Bari | Ex Nihil Per Aspera Ad Multa": "CUS Bari",
+    "Home | Sezione Lni Di TARANTO": "Lega Navale Italiana, sezione di Taranto",
+    "club amici della vela": "Club Amici della Vela",
+    "YACHT CLUB LIGNANO": "Yacht Club Lignano",
+    "yacht club parma": "Yacht Club Parma",
+    "Triestina della Vela": "Società Triestina della Vela",
+}
+PAROLE_CIRCOLO = ("club", "circolo", "lega navale", "yacht", "società", "compagnia", "cus ")
+
+
+def organizzatore(testo):
+    t = ORGANIZZA_FIX.get(testo, testo)
+    return t if any(k in t.lower() for k in PAROLE_CIRCOLO) else ""
+
+
+def tipo(cat, nome):
+    c = cat.lower()
+    if not c:
+        return "offshore" if "transadriatica" in nome.lower() else "nazionale"
+    if c.startswith("veleggiata"):
+        return "veleggiata"
+    if "aive" in c:
+        return "epoca"
+    if "offshore" in c:
+        return "offshore"
+    if "club" in c or "invernale" in c or "monotipo" in c or "trasferimento" in c:
+        return "club"
+    return "nazionale"
+
+
+def categoria(cat):
+    cat = cat.strip()
+    if cat == "NORTH ADRIATIC RATING CIRCUIT":
+        return "North Adriatic Rating Circuit (NARC)"
+    return cat
+
+
+def pulisci(s):
+    return re.sub(r"\s+", " ", s or "").strip()
+
+
+def slug(s):
+    s = unicodedata.normalize("NFKD", s).encode("ascii", "ignore").decode()
+    return re.sub(r"[^a-z0-9]+", "-", s.lower()).strip("-")[:60]
+
+
+def mese(nome):
+    return MESI.index(nome.strip().lower()) + 1
+
+
+def date_da(testo, anno):
+    """'27-29 Marzo' / '30 Maggio - 01 Giugno' / '10 Maggio' / 'a; b; c' -> [(inizio, fine)]"""
+    out = []
+    for pezzo in [p.strip() for p in (testo or "").split(";") if p.strip()]:
+        m = re.fullmatch(r"(\d{1,2})\s+(\w+)\s*-\s*(\d{1,2})\s+(\w+)", pezzo)
+        if m:
+            a = date(anno, mese(m[2]), int(m[1]))
+            b = date(anno, mese(m[4]), int(m[3]))
+            out.append((a, b))
+            continue
+        m = re.fullmatch(r"(\d{1,2})\s*-\s*(\d{1,2})\s+(\w+)", pezzo)
+        if m:
+            mm = mese(m[3])
+            out.append((date(anno, mm, int(m[1])), date(anno, mm, int(m[2]))))
+            continue
+        m = re.fullmatch(r"(\d{1,2})\s+(\w+)", pezzo)
+        if m:
+            d = date(anno, mese(m[2]), int(m[1]))
+            out.append((d, d))
+            continue
+        raise ValueError(f"data non riconosciuta: {pezzo!r}")
+    return out
+
+
+def distanza(t):
+    t = pulisci(t)
+    if not t or t.lower() == "n.d.":
+        return None, ""
+    m = re.fullmatch(r"(\d+)\s*\+\s*(\d+)", t)
+    if m:
+        return int(m[1]) + int(m[2]), f"{m[1]} + {m[2]} mn"
+    m = re.fullmatch(r"~\s*(\d+)", t)
+    if m:
+        return int(m[1]), f"circa {m[1]} mn"
+    m = re.fullmatch(r"(\d+)\s*\((.+)\)", t)
+    if m:
+        return int(m[1]), f"{m[1]} mn {m[2]}"
+    if t.isdigit():
+        return int(t), f"{t} mn"
+    return None, t
+
+
+def main():
+    valori = json.loads((DATI / "foglio-valori.json").read_text(encoding="utf-8"))["values"]
+    link = json.loads((DATI / "foglio-link.json").read_text(encoding="utf-8"))
+    righe_link = link["content"]["sheets"][0]["data"][0]["rowData"]
+    regate, visti = [], set()
+    for i, r in enumerate(valori[1:]):
+        r = (r + [""] * 12)[:12]
+        nome = pulisci(r[0])
+        if not nome:
+            continue
+        luogo = LUOGHI.get(pulisci(r[2]))
+        if not luogo:
+            raise KeyError(f"localita' senza coordinate: {r[2]!r} ({nome})")
+        cella = (righe_link[i].get("values") or [{}])[0] if i < len(righe_link) else {}
+        url = cella.get("hyperlink") or ""
+        testo = pulisci(cella.get("formattedValue", ""))
+        if not url and testo.startswith("http"):
+            url = testo
+        if not url:
+            url = LINK_DA_TESTO.get(testo, "")
+        organizza = "" if testo.startswith("http") else organizzatore(testo)
+        d27 = date_da(r[9], 2027)
+        d26 = date_da(r[8], 2026)
+        rif = d27 or d26
+        if rif:
+            m, g = rif[0][0].month, rif[0][0].day
+        else:
+            m, g = mese(r[7]), 15
+        nm, ntesto = distanza(r[1])
+        s = slug(nome)
+        while s in visti:
+            s += "-2"
+        visti.add(s)
+        regate.append({
+            "id": s,
+            "nome": nome,
+            "luogo": luogo[0], "regione": luogo[1], "lon": luogo[2], "lat": luogo[3],
+            "mare": pulisci(r[3]),
+            "x2": r[4].strip().upper() == "TRUE",
+            "tipo": tipo(r[5], nome),
+            "categoria": categoria(r[5]),
+            "mn": nm, "distanza": ntesto,
+            "confermata": bool(d27),
+            "date": [[a.isoformat(), b.isoformat()] for a, b in d27],
+            "date2026": [[a.isoformat(), b.isoformat()] for a, b in d26],
+            "mese": m, "giorno": g,
+            "url": url, "organizza": organizza,
+        })
+    regate.sort(key=lambda x: (x["mese"], x["giorno"], x["nome"]))
+    meta = {"controllo": CONTROLLO, "totale": len(regate),
+            "confermate": sum(x["confermata"] for x in regate)}
+    js = ("// Generato da build.py dal foglio \"Calendario regate\". Non modificare a mano.\n"
+          f"window.REGATE_META = {json.dumps(meta, ensure_ascii=False)};\n"
+          "window.REGATE = [\n" +
+          ",\n".join(json.dumps(x, ensure_ascii=False) for x in regate) + "\n];\n")
+    (QUI / "regate.js").write_text(js, encoding="utf-8")
+    sys.stdout.reconfigure(encoding="utf-8")
+    print(f"regate.js: {meta['totale']} regate, {meta['confermate']} con data 2027 confermata")
+
+
+if __name__ == "__main__":
+    main()

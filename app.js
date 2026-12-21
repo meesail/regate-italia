@@ -1,0 +1,251 @@
+// Regate in Italia: calendario, filtri, mappa e scheda. Dati in regate.js (da build.py).
+{
+  const R = window.REGATE || [], META = window.REGATE_META || {}, M = window.MAPPA;
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const MESI = ["gennaio","febbraio","marzo","aprile","maggio","giugno","luglio","agosto","settembre","ottobre","novembre","dicembre"];
+  const TIPI = [
+    { k: "offshore", t: "Altura e offshore", c: "#e63323" },
+    { k: "nazionale", t: "Regate nazionali e d'area", c: "#5b7bff" },
+    { k: "club", t: "Regate di club", c: "#0f8a8a" },
+    { k: "veleggiata", t: "Veleggiate", c: "#f0a400" },
+    { k: "epoca", t: "Vele d'epoca", c: "#8a5a2b" },
+  ];
+  const tipoDi = k => TIPI.find(t => t.k === k) || TIPI[1];
+  const giorno = iso => { const [y, m, d] = iso.split("-").map(Number); return new Date(y, m - 1, d); };
+  const oggi = (() => { const d = new Date(); d.setHours(0, 0, 0, 0); return d; })();
+
+  // "27-29 marzo", "30 maggio - 1 giugno", "10 maggio"
+  const intervallo = ([a, b]) => {
+    const x = giorno(a), y = giorno(b);
+    if (+x === +y) return `${x.getDate()} ${MESI[x.getMonth()]}`;
+    if (x.getMonth() === y.getMonth()) return `${x.getDate()}-${y.getDate()} ${MESI[x.getMonth()]}`;
+    return `${x.getDate()} ${MESI[x.getMonth()]} - ${y.getDate()} ${MESI[y.getMonth()]}`;
+  };
+  const testoDate = arr => arr.map(intervallo).join("; ");
+  const breve = arr => {
+    const x = giorno(arr[0][0]), y = giorno(arr[0][1]);
+    const g = +x === +y ? `${x.getDate()}` : x.getMonth() === y.getMonth() ? `${x.getDate()}-${y.getDate()}` : `${x.getDate()}/${x.getMonth() + 1}-${y.getDate()}/${y.getMonth() + 1}`;
+    return { g, m: MESI[x.getMonth()].slice(0, 3) + (arr.length > 1 ? `, ${arr.length} giornate` : "") };
+  };
+
+  // ---- filtri
+  const stato = { q: "", tipi: new Set(), mare: "", regione: "", dist: "", conf: false, x2: false, luogo: "" };
+  $("tipi").innerHTML = TIPI.map(t => {
+    const n = R.filter(r => r.tipo === t.k).length;
+    return `<label class="chip"><input type="checkbox" id="t-${t.k}" value="${t.k}"><span style="--c:${t.c}"><i></i>${esc(t.t)} (${n})</span></label>`;
+  }).join("");
+  const regioni = [...new Set(R.map(r => r.regione))].sort((a, b) => a.localeCompare(b, "it"));
+  $("regione").insertAdjacentHTML("beforeend", regioni.map(g => `<option>${esc(g)}</option>`).join(""));
+
+  const norm = s => String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  const passa = r => {
+    if (stato.tipi.size && !stato.tipi.has(r.tipo)) return false;
+    if (stato.mare && r.mare !== stato.mare) return false;
+    if (stato.regione && r.regione !== stato.regione) return false;
+    if (stato.luogo && r.luogo !== stato.luogo) return false;
+    if (stato.conf && !r.confermata) return false;
+    if (stato.x2 && !r.x2) return false;
+    if (stato.dist) {
+      if (r.mn == null) return false;
+      if (stato.dist === "b" && r.mn >= 50) return false;
+      if (stato.dist === "m" && (r.mn < 50 || r.mn >= 150)) return false;
+      if (stato.dist === "l" && r.mn < 150) return false;
+    }
+    if (stato.q) {
+      const h = norm([r.nome, r.luogo, r.regione, r.mare, r.categoria, r.organizza, tipoDi(r.tipo).t, r.url].join(" "));
+      if (!norm(stato.q).split(/\s+/).every(w => h.includes(w))) return false;
+    }
+    return true;
+  };
+
+  const leggi = () => {
+    stato.q = $("q").value.trim();
+    stato.tipi = new Set(TIPI.filter(t => $("t-" + t.k).checked).map(t => t.k));
+    stato.mare = document.querySelector('input[name="mare"]:checked')?.value || "";
+    stato.regione = $("regione").value;
+    stato.dist = $("dist").value;
+    stato.conf = $("conf").checked;
+    stato.x2 = $("x2").checked;
+    disegna();
+    try { localStorage.setItem("regate-filtri", JSON.stringify({ ...stato, tipi: [...stato.tipi], q: "" })); } catch (e) {}
+  };
+
+  // ---- lista
+  let visibili = [];
+  const riga = r => {
+    const t = tipoDi(r.tipo);
+    let data;
+    if (r.confermata) { const b = breve(r.date); data = `${esc(b.g)}<small>${esc(b.m)}</small>`; }
+    else data = `Da confermare${r.date2026.length ? `<small>nel 2026: ${esc(testoDate(r.date2026))}</small>` : ""}`;
+    const tags = [
+      `<span class="tag" style="--c:${t.c}"><i></i>${esc(t.t)}</span>`,
+      r.distanza ? `<span class="tag">${esc(r.distanza)}</span>` : "",
+      r.x2 ? `<span class="tag">X2</span>` : "",
+      r.confermata ? `<span class="tag conf">Data 2027 confermata</span>` : "",
+    ].join("");
+    return `<li class="r${r.confermata ? "" : " attesa"}" data-id="${esc(r.id)}">
+      <div class="r-data">${data}</div>
+      <div><button type="button" class="r-nome" data-id="${esc(r.id)}">${esc(r.nome)}</button>
+        <span class="r-luogo">${esc(r.luogo)}, ${esc(r.regione)}. ${esc(r.mare)}</span></div>
+      <div class="r-tag">${tags}</div></li>`;
+  };
+
+  const disegna = () => {
+    visibili = R.filter(passa);
+    const nConf = visibili.filter(r => r.confermata).length;
+    $("conta").textContent = visibili.length === R.length
+      ? `Tutti i ${R.length} eventi, ${nConf} con data confermata`
+      : `${visibili.length} eventi su ${R.length}, ${nConf} con data confermata`;
+    const la = $("luogo-attivo");
+    la.hidden = !stato.luogo;
+    if (stato.luogo) la.innerHTML = `Solo da ${esc(stato.luogo)} <button type="button" class="testo" id="via-luogo">Mostra tutti i porti</button>`;
+    if (!visibili.length) {
+      $("lista").innerHTML = `<p class="vuoto">Nessuna regata con questi filtri. Togli un filtro o <button type="button" class="testo" data-azzera>azzerali tutti</button>.</p>`;
+    } else {
+      const perMese = MESI.map((nome, i) => ({ nome, rr: visibili.filter(r => r.mese === i + 1) })).filter(g => g.rr.length);
+      $("lista").innerHTML = perMese.map(g => {
+        const c = g.rr.filter(r => r.confermata).length;
+        return `<section class="mese"><h3>${esc(g.nome[0].toUpperCase() + g.nome.slice(1))} <small>${g.rr.length} ${g.rr.length === 1 ? "evento" : "eventi"}${c < g.rr.length ? `, ${c} confermati` : ""}</small></h3>
+          <ul class="righe">${g.rr.map(riga).join("")}</ul></section>`;
+      }).join("");
+    }
+    marca();
+  };
+
+  // ---- mappa
+  const B = M.bordi, K = 100, COS = Math.cos(41.5 * Math.PI / 180);
+  const px = lon => (lon - B.lon0) * K * COS, py = lat => (B.lat1 - lat) * K;
+  const W = px(B.lon1), H = py(B.lat0);
+  const percorso = pts => "M" + pts.map(([x, y]) => `${px(x).toFixed(1)},${py(y).toFixed(1)}`).join("L") + "Z";
+  const porti = [...R.reduce((m, r) => {
+    const p = m.get(r.luogo) || { luogo: r.luogo, lon: r.lon, lat: r.lat, n: 0 };
+    p.n++; return m.set(r.luogo, p);
+  }, new Map()).values()].filter(p => p.lon >= B.lon0).sort((a, b) => b.n - a.n);
+  const ETICHETTE = { "Caorle": [0, -22, "middle"], "Trieste": [22, 30, "start"] };
+  const svg = $("mappa");
+  svg.setAttribute("viewBox", `0 0 ${W.toFixed(0)} ${H.toFixed(0)}`);
+  svg.insertAdjacentHTML("beforeend",
+    M.esteri.map(p => `<path class="m-est" d="${percorso(p)}"/>`).join("") +
+    [M.italia, ...M.isole].map(p => `<path class="m-ita" d="${percorso(p)}"/>`).join("") +
+    M.mari.map(m => `<text class="m-mare" x="${px(m.lon)}" y="${py(m.lat)}" text-anchor="middle" transform="rotate(${m.r} ${px(m.lon)} ${py(m.lat)})">${esc(m.nome)}</text>`).join("") +
+    porti.map(p => {
+      const r = 7 + Math.sqrt(p.n) * 4.5, x = px(p.lon), y = py(p.lat);
+      // etichetta: di norma a sinistra (verso terra); alcuni porti vicini vanno spostati
+      const [dx, dy, an] = ETICHETTE[p.luogo] || [-(r + 6), 7, "end"];
+      const lab = p.n >= 3 ? `<text x="${x + dx}" y="${y + dy}" text-anchor="${an}">${esc(p.luogo)} ${p.n}</text>` : "";
+      return `<g class="m-porto" tabindex="0" role="button" data-luogo="${esc(p.luogo)}" aria-label="${esc(p.luogo)}: ${p.n} ${p.n === 1 ? "evento" : "eventi"}"><title>${esc(p.luogo)}: ${p.n} ${p.n === 1 ? "evento" : "eventi"}</title><circle cx="${x}" cy="${y}" r="${r}"/>${lab}</g>`;
+    }).join(""));
+  const marca = () => {
+    const vivi = new Set(visibili.map(r => r.luogo));
+    svg.querySelectorAll(".m-porto").forEach(g => {
+      g.classList.toggle("on", g.dataset.luogo === stato.luogo);
+      g.classList.toggle("spento", !vivi.has(g.dataset.luogo));
+    });
+  };
+  const scegliPorto = luogo => {
+    stato.luogo = stato.luogo === luogo ? "" : luogo;
+    disegna();
+    $("calendario").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  };
+  svg.addEventListener("click", e => { const g = e.target.closest(".m-porto"); if (g) scegliPorto(g.dataset.luogo); });
+  svg.addEventListener("keydown", e => { const g = e.target.closest(".m-porto"); if (g && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); scegliPorto(g.dataset.luogo); } });
+
+  // ---- scheda della regata
+  const gcal = (r, [a, b]) => {
+    const f = d => d.toISOString().slice(0, 10).replace(/-/g, "");
+    const fine = giorno(b); fine.setDate(fine.getDate() + 1);
+    const ini = giorno(a);
+    const d = `${ini.getFullYear()}${String(ini.getMonth() + 1).padStart(2, "0")}${String(ini.getDate()).padStart(2, "0")}/${fine.getFullYear()}${String(fine.getMonth() + 1).padStart(2, "0")}${String(fine.getDate()).padStart(2, "0")}`;
+    const p = new URLSearchParams({ action: "TEMPLATE", text: r.nome, dates: d, location: `${r.luogo}, ${r.regione}`, details: r.url ? `Sito ufficiale: ${r.url}` : "" });
+    return "https://calendar.google.com/calendar/render?" + p;
+  };
+  const ics = r => {
+    const ymd = d => `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, "0")}${String(d.getDate()).padStart(2, "0")}`;
+    const t = s => s.replace(/[\\;,]/g, m => "\\" + m);
+    const ev = r.date.map(([a, b], i) => { const f = giorno(b); f.setDate(f.getDate() + 1);
+      return ["BEGIN:VEVENT", `UID:${r.id}-${i}@regate.michelelonghi.it`, `DTSTAMP:${ymd(new Date())}T000000Z`,
+        `DTSTART;VALUE=DATE:${ymd(giorno(a))}`, `DTEND;VALUE=DATE:${ymd(f)}`, `SUMMARY:${t(r.nome)}`,
+        `LOCATION:${t(r.luogo + ", " + r.regione)}`, r.url ? `URL:${r.url}` : "", "END:VEVENT"].filter(Boolean).join("\r\n"); });
+    return ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Regate in Italia//IT", ...ev, "END:VCALENDAR"].join("\r\n");
+  };
+  const apri = id => {
+    const r = R.find(x => x.id === id); if (!r) return;
+    const t = tipoDi(r.tipo);
+    const dom = r.url ? r.url.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "") : "";
+    const dl = [
+      ["Date 2027", r.confermata ? esc(testoDate(r.date)) : "Non ancora pubblicate dal circolo"],
+      ["Edizione 2026", r.date2026.length ? esc(testoDate(r.date2026)) : ""],
+      ["Porto", `${esc(r.luogo)}, ${esc(r.regione)}`],
+      ["Mare", esc(r.mare)],
+      ["Tipo", esc(t.t) + (r.categoria ? `<br><small>${esc(r.categoria)}</small>` : "")],
+      ["Distanza", r.distanza ? esc(r.distanza) : "Non indicata"],
+      ["Equipaggio", r.x2 ? "Prevista la classe in doppio (X2)" : ""],
+      ["Organizza", esc(r.organizza)],
+    ].filter(([, v]) => v).map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join("");
+    const az = [
+      r.url ? `<a class="primo" href="${esc(r.url)}" target="_blank" rel="noopener">Sito ufficiale (${esc(dom)})</a>` : "",
+      ...(r.confermata ? r.date.map((d, i) => `<a href="${esc(gcal(r, d))}" target="_blank" rel="noopener">Aggiungi a Google Calendar${r.date.length > 1 ? ` (${i + 1})` : ""}</a>`) : []),
+      r.confermata ? `<a href="data:text/calendar;charset=utf-8,${encodeURIComponent(ics(r))}" download="${esc(r.id)}.ics">Scarica .ics</a>` : "",
+      `<button type="button" id="copia">Copia il link</button>`,
+    ].join("");
+    $("sk").innerHTML = `<div class="sk-testa"><h2 id="sk-nome">${esc(r.nome)}</h2><p>${r.confermata ? esc(testoDate(r.date)) + " 2027" : "Data 2027 da confermare"}</p></div>
+      <div class="sk-corpo"><dl>${dl}</dl><div class="azioni">${az}</div>
+      <p class="avviso">${r.confermata ? "Data presa dal sito ufficiale. Il bando della regata resta il riferimento." : "Appena il circolo pubblica le date 2027 le aggiungiamo qui."}</p></div>`;
+    $("copia").addEventListener("click", async e => {
+      const url = location.href.split("#")[0] + "#r-" + r.id;
+      try { await navigator.clipboard.writeText(url); e.target.textContent = "Link copiato"; }
+      catch (err) { e.target.textContent = url; }
+    });
+    if (!$("scheda").open) $("scheda").showModal();
+    if (location.hash !== "#r-" + r.id) history.replaceState(null, "", "#r-" + r.id);
+  };
+  $("scheda").addEventListener("close", () => { if (location.hash.startsWith("#r-")) history.replaceState(null, "", location.pathname + location.search); });
+  $("scheda").addEventListener("click", e => { if (e.target === $("scheda")) $("scheda").close(); });
+  $("lista").addEventListener("click", e => {
+    if (e.target.closest("[data-azzera]")) return azzera();
+    if (e.target.closest("a")) return;
+    const li = e.target.closest("[data-id]"); if (li) apri(li.dataset.id);
+  });
+  const daHash = () => { const h = location.hash.slice(1); if (h.startsWith("r-")) apri(h.slice(2)); };
+  addEventListener("hashchange", daHash);
+
+  // ---- eventi
+  $("filtri").addEventListener("change", leggi);
+  $("filtri").addEventListener("submit", e => e.preventDefault());
+  $("q").addEventListener("input", leggi);
+  const azzera = () => {
+    $("filtri").reset(); $("q").value = ""; stato.luogo = ""; leggi();
+  };
+  $("azzera").addEventListener("click", azzera);
+  $("luogo-attivo").addEventListener("click", e => { if (e.target.id === "via-luogo") { stato.luogo = ""; disegna(); } });
+  for (const [f, out, msg] of [["f-segnala", "s-esito", "Versione di prova: la regata non è stata inviata. Nel sito vero arriverà alla redazione."], ["f-news", "n-esito", "Versione di prova: l'iscrizione non è stata registrata."]]) {
+    $(f).addEventListener("submit", e => { e.preventDefault(); $(out).textContent = msg; });
+  }
+
+  // ---- intestazione
+  $("n-tot").textContent = R.length;
+  $("n-conf").textContent = R.filter(r => r.confermata).length;
+  if (META.controllo) $("controllo").textContent = META.controllo;
+  const pross = R.filter(r => r.confermata).flatMap(r => r.date.map(d => ({ r, d })))
+    .filter(x => giorno(x.d[1]) >= oggi).sort((a, b) => giorno(a.d[0]) - giorno(b.d[0]))[0];
+  if (pross) $("prossima").innerHTML = `Prossima data confermata: <a href="#r-${esc(pross.r.id)}">${esc(pross.r.nome)}</a>, ${esc(intervallo(pross.d))} a ${esc(pross.r.luogo)}.`;
+
+  // filtri ricordati (solo comodità di chi guarda)
+  try {
+    const s = JSON.parse(localStorage.getItem("regate-filtri") || "null");
+    if (s) {
+      (s.tipi || []).forEach(k => { const el = $("t-" + k); if (el) el.checked = true; });
+      const m = document.querySelector(`input[name="mare"][value="${CSS.escape(s.mare || "")}"]`); if (m) m.checked = true;
+      if (regioni.includes(s.regione)) $("regione").value = s.regione;
+      $("dist").value = s.dist || ""; $("conf").checked = !!s.conf; $("x2").checked = !!s.x2;
+    }
+  } catch (e) {}
+  leggi();
+  daHash();
+
+  addEventListener("claude:export", e => e.detail.setRows("#lista", visibili.map(r => ({
+    Regata: r.nome, "Date 2027": r.confermata ? testoDate(r.date) : "da confermare", "Edizione 2026": testoDate(r.date2026),
+    Porto: r.luogo, Regione: r.regione, Mare: r.mare, Tipo: tipoDi(r.tipo).t, Distanza: r.distanza, X2: r.x2 ? "sì" : "", "Sito ufficiale": r.url,
+  }))));
+}

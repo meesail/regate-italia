@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Regate in Italia</title>
+<meta name="claude:search" content="Prototipo di sito pubblico con il calendario delle regate d'altura e delle veleggiate in Italia per la stagione 2027. Si cerca e si filtra per mare, regione, tipo e distanza, si vede ogni regata su una mappa dell'Italia e si apre la scheda con date, sito ufficiale e link per il calendario. Grafica da carta nautica: mare blu oltremare, terra bianca, boe rosse.">
+<meta name="description" content="Il calendario delle regate d'altura e delle veleggiate in Italia: date 2027, località, distanze e siti ufficiali dei circoli.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=Source+Serif+4:ital,opsz,wght@1,8..60,400..600&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="barra">
+  <a class="marchio" href="#calendario" aria-label="Regate in Italia, vai al calendario">
+    <svg viewBox="0 0 30 22" aria-hidden="true"><rect width="30" height="22" fill="currentColor"/><rect x="9" y="6" width="12" height="10" fill="var(--terra)"/></svg>
+    <span>Regate in Italia</span>
+  </a>
+  <nav class="scroll" aria-label="Sezioni">
+    <a href="#calendario">Calendario</a>
+    <a href="#segnala">Segnala una regata</a>
+    <a href="#newsletter">Newsletter</a>
+  </nav>
+</header>
+
+<main>
+<section class="eroe" aria-labelledby="titolo">
+  <div class="eroe-testo">
+    <h1 id="titolo">Le regate d'altura e le veleggiate in Italia, stagione 2027</h1>
+    <p class="sotto">Un solo calendario per tutti i mari: date, porti, distanze e siti ufficiali dei circoli organizzatori.</p>
+    <div class="cifre">
+      <p><b id="n-tot">101</b> eventi in calendario</p>
+      <p><b id="n-conf">50</b> con la data 2027 già confermata</p>
+    </div>
+    <p class="prossima" id="prossima"></p>
+    <label class="cerca">
+      <span>Cerca una regata, un porto o un circolo</span>
+      <input id="q" type="search" placeholder="Es. Caorle, Giraglia, veleggiata" autocomplete="off">
+    </label>
+  </div>
+  <figure class="mappa">
+    <svg id="mappa" role="img" aria-labelledby="mappa-t"><title id="mappa-t">Mappa dell'Italia con i porti di partenza delle regate</title></svg>
+    <figcaption>Tocca un porto per vedere solo le sue regate.</figcaption>
+  </figure>
+</section>
+
+<section id="calendario" class="calendario" aria-labelledby="cal-t">
+  <h2 id="cal-t" class="nascosto">Calendario</h2>
+  <form class="filtri" id="filtri" aria-label="Filtri">
+    <fieldset class="tipi">
+      <legend>Tipo</legend>
+      <div id="tipi"></div>
+    </fieldset>
+    <fieldset>
+      <legend>Mare</legend>
+      <div class="segmenti">
+        <label><input type="radio" name="mare" id="mare-tutti" value="" checked><span>Tutti</span></label>
+        <label><input type="radio" name="mare" id="mare-tir" value="Tirreno"><span>Tirreno</span></label>
+        <label><input type="radio" name="mare" id="mare-adr" value="Adriatico"><span>Adriatico</span></label>
+      </div>
+    </fieldset>
+    <label class="campo"><span>Regione</span><select id="regione"><option value="">Tutte</option></select></label>
+    <label class="campo"><span>Distanza</span>
+      <select id="dist">
+        <option value="">Tutte</option>
+        <option value="b">Brevi, meno di 50 miglia</option>
+        <option value="m">Medie, 50-149 miglia</option>
+        <option value="l">Lunghe, 150 miglia e oltre</option>
+      </select>
+    </label>
+    <label class="spunta"><input type="checkbox" id="conf"><span>Solo date 2027 confermate</span></label>
+    <label class="spunta"><input type="checkbox" id="x2"><span>Aperte al doppio (X2)</span></label>
+  </form>
+  <div class="stato" aria-live="polite">
+    <p id="conta"></p>
+    <p id="luogo-attivo" hidden></p>
+    <button type="button" id="azzera" class="testo">Azzera i filtri</button>
+  </div>
+  <div id="lista" class="lista"></div>
+</section>
+
+<section id="segnala" class="banda segnala" aria-labelledby="seg-t">
+  <div>
+    <h2 id="seg-t">Organizzi una regata? Inseriscila tu</h2>
+    <p>Circoli e comitati possono mandare date, bando e sito. Controlliamo la fonte e la pubblichiamo entro pochi giorni, gratis.</p>
+  </div>
+  <form id="f-segnala" class="modulo">
+    <label><span>Nome della regata</span><input id="s-nome" required></label>
+    <label><span>Circolo organizzatore</span><input id="s-circolo" required></label>
+    <label><span>Porto di partenza</span><input id="s-porto"></label>
+    <label><span>Date 2027</span><input id="s-date" placeholder="Es. 27-29 marzo"></label>
+    <label><span>Sito o bando</span><input id="s-sito" type="url" placeholder="https://"></label>
+    <label><span>Email per risponderti</span><input id="s-email" type="email" required></label>
+    <button type="submit">Invia la regata</button>
+    <p class="esito" id="s-esito" role="status"></p>
+  </form>
+</section>
+
+<section id="newsletter" class="banda notizie" aria-labelledby="nl-t">
+  <div>
+    <h2 id="nl-t">Le date nuove, una volta al mese</h2>
+    <p>Ti scriviamo quando i circoli confermano le date e quando aprono le iscrizioni. Niente altro.</p>
+  </div>
+  <form id="f-news" class="modulo riga">
+    <label><span>La tua email</span><input id="n-email" type="email" required></label>
+    <button type="submit">Iscriviti</button>
+    <p class="esito" id="n-esito" role="status"></p>
+  </form>
+</section>
+</main>
+
+<footer class="piede">
+  <p>Le date vengono dai siti ufficiali dei circoli e dai calendari FIV e UVAI, ultimo controllo il <span id="controllo">22/12/2026</span>. Prima di partire controlla sempre il bando della regata.</p>
+  <p>Quando una data 2027 non è ancora uscita la regata resta "da confermare": mostriamo il periodo dell'edizione 2026 solo come riferimento.</p>
+  <p>Versione di prova con nome provvisorio. I moduli non inviano ancora nulla.</p>
+</footer>
+
+<dialog id="scheda" aria-labelledby="sk-nome">
+  <form method="dialog"><button class="chiudi" aria-label="Chiudi la scheda">×</button></form>
+  <div id="sk"></div>
+</dialog>
+
+<script src="mappa.js"></script>
+<script src="regate.js"></script>
+<script src="app.js"></script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
