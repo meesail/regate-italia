@@ -3,7 +3,6 @@
 Dati (da scaricare in una cartella a parte, NON nel repository):
   Natural Earth 1:10m (pubblico dominio), https://github.com/nvkelso/natural-earth-vector/tree/master/geojson
     ne_10m_admin_0_countries.geojson
-    ne_10m_bathymetry_K_200.geojson, _J_1000, _I_2000, _H_3000
   openpolis geojson-italy (CC BY 4.0, dati ISTAT), topojson/limits_IT_regions.topo.json
 Uso:  python mappa_build.py <cartella-dati>
 """
@@ -20,7 +19,6 @@ COS = cos(radians(41.5))
 W, H = (LON1 - LON0) * K * COS, (LAT1 - LAT0) * K
 AREA = box(LON0 - .5, LAT0 - .5, LON1 + .5, LAT1 + .5)
 ITALIA = {"Italy", "San Marino", "Vatican"}
-FONDALI = [("K_200", 200), ("J_1000", 1000), ("I_2000", 2000), ("H_3000", 3000)]
 
 
 def proietta(g):
@@ -100,27 +98,32 @@ def main(cartella):
         g = g.intersection(AREA)
         (ita if f["properties"]["ADMIN"] in ITALIA else est).append(g)
     italia = unary_union(ita)
-    esteri = unary_union(est)
-    fondali = []
-    for nome, metri in FONDALI:
-        geo = json.loads((c / f"ne_10m_bathymetry_{nome}.geojson").read_text(encoding="utf-8"))["features"]
-        g = unary_union([shape(f["geometry"]).buffer(0).intersection(AREA) for f in geo if shape(f["geometry"]).intersects(AREA)])
-        fondali.append({"m": metri, "d": d_poligoni(g, 1.2, 6)})
+    # un percorso per paese, cosi' il bordo disegna anche i confini di stato
+    esteri = "".join(d_poligoni(g, 0.9, 4) for g in est)
     regioni = topojson_aree(json.loads((c / "limits_IT_regions.topo.json").read_text(encoding="utf-8")))
     confini = unary_union([r.boundary for r in regioni]).intersection(italia.buffer(-0.03))
     dati = {
         "bordi": {"lon0": LON0, "lon1": LON1, "lat0": LAT0, "lat1": LAT1, "k": K, "cos": round(COS, 6)},
         "w": round(W, 1), "h": round(H, 1),
-        "italia": d_poligoni(italia, 0.45, 0.5),
-        "esteri": d_poligoni(esteri, 0.9, 4),
+        "italia": d_poligoni(italia, 0.6, 1.5),
+        "esteri": esteri,
         "regioni": d_linee(confini, 0.8),
-        "fondali": fondali,
         "mari": [
             {"nome": "Mar Ligure", "lon": 8.45, "lat": 43.45, "r": 0},
             {"nome": "Mar Tirreno", "lon": 12.0, "lat": 39.7, "r": 0},
             {"nome": "Mar Adriatico", "lon": 15.3, "lat": 42.95, "r": 37},
             {"nome": "Mar Ionio", "lon": 18.1, "lat": 38.3, "r": 0},
-            {"nome": "Canale di Sicilia", "lon": 12.6, "lat": 36.75, "r": 0},
+            {"nome": "Canale di Sicilia", "lon": 13.0, "lat": 36.5, "r": 0},
+        ],
+        "paesi": [
+            {"nome": "Francia", "lon": 6.32, "lat": 44.55, "a": "start"},
+            {"nome": "Svizzera", "lon": 8.3, "lat": 46.72, "a": "middle"},
+            {"nome": "Austria", "lon": 13.2, "lat": 46.93, "a": "middle"},
+            {"nome": "Slovenia", "lon": 14.75, "lat": 46.2, "a": "middle"},
+            {"nome": "Croazia", "lon": 15.75, "lat": 45.55, "a": "middle"},
+            {"nome": "Bosnia", "lon": 17.7, "lat": 44.3, "a": "middle"},
+            {"nome": "Algeria", "lon": 7.3, "lat": 36.5, "a": "middle"},
+            {"nome": "Tunisia", "lon": 9.55, "lat": 36.55, "a": "middle"},
         ],
     }
     js = ("// Generato da mappa_build.py. Fonti: Natural Earth (pubblico dominio); confini regionali openpolis/ISTAT (CC BY 4.0).\n"

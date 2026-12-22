@@ -120,7 +120,7 @@
     marca();
   };
 
-  // ---- mappa (dati veri in mappa.js: coste, batimetriche, confini regionali)
+  // ---- mappa (dati veri in mappa.js: coste e confini), disegno piatto e chiaro come i programmi CAI
   const B = M.bordi;
   const px = lon => (lon - B.lon0) * B.k * B.cos, py = lat => (B.lat1 - lat) * B.k;
   const porti = [...R.reduce((m, r) => {
@@ -131,33 +131,30 @@
   const ETICHETTE = { "Caorle": [0, -20, "middle"], "Trieste": [16, 26, "start"] };
   const svg = $("mappa");
   svg.setAttribute("viewBox", `0 0 ${M.w} ${M.h}`);
-  // cornice da carta nautica: scala dei gradi a tratti alterni, coordinate ogni 2 gradi
-  const cornice = () => {
-    const t = 8, out = [];
-    const tagli = (da, a, f, max) => [0, ...Array.from({ length: Math.floor(a) - Math.ceil(da) + 1 }, (_, i) => f(Math.ceil(da) + i)), max];
-    const xs = tagli(B.lon0, B.lon1, px, M.w), ys = tagli(B.lat0, B.lat1, py, M.h).sort((p, q) => p - q);
-    xs.slice(1).forEach((x, i) => { const x0 = xs[i], c = i % 2 ? "m-gr-b" : "m-gr-n";
-      out.push(`<rect class="${c}" x="${x0.toFixed(1)}" y="0" width="${(x - x0).toFixed(1)}" height="${t}"/><rect class="${c}" x="${x0.toFixed(1)}" y="${M.h - t}" width="${(x - x0).toFixed(1)}" height="${t}"/>`); });
-    ys.slice(1).forEach((y, i) => { const y0 = ys[i], c = i % 2 ? "m-gr-b" : "m-gr-n";
-      out.push(`<rect class="${c}" x="0" y="${y0.toFixed(1)}" width="${t}" height="${(y - y0).toFixed(1)}"/><rect class="${c}" x="${M.w - t}" y="${y0.toFixed(1)}" width="${t}" height="${(y - y0).toFixed(1)}"/>`); });
-    for (let lon = Math.ceil(B.lon0 / 2) * 2; lon < B.lon1; lon += 2)
-      out.push(`<text class="m-grad" x="${px(lon).toFixed(1)}" y="${M.h - t - 8}" text-anchor="middle">${lon}° E</text>`);
-    for (let lat = Math.ceil(B.lat0 / 2) * 2; lat < B.lat1; lat += 2)
-      out.push(`<text class="m-grad" x="${t + 8}" y="${(py(lat) + 5).toFixed(1)}">${lat}° N</text>`);
-    out.push(`<rect class="m-cornice" x="0" y="0" width="${M.w}" height="${M.h}"/><rect class="m-cornice sottile" x="${t}" y="${t}" width="${M.w - 2 * t}" height="${M.h - 2 * t}"/>`);
-    return out.join("");
-  };
-  const fondo = M.fondali.map((f, i) => `<path class="m-fondo f${i + 1}" d="${f.d}"><title>Oltre ${f.m} m di profondità</title></path>`).join("");
+  const f1 = v => v.toFixed(1);
+  // reticolo leggero ogni 2 gradi, sotto le terre
+  let grat = "";
+  for (let lon = Math.ceil(B.lon0 / 2) * 2; lon < B.lon1; lon += 2) grat += `M${f1(px(lon))},0V${M.h}`;
+  for (let lat = Math.ceil(B.lat0 / 2) * 2; lat < B.lat1; lat += 2) grat += `M0,${f1(py(lat))}H${M.w}`;
+  // scala grafica (100 km = 0,9 gradi di latitudine) e freccia del nord
+  const km = B.k / 111.2, sx = px(6.6), sy = py(38.35);
+  const scala = `<g class="m-scala"><rect class="pieno" x="${f1(sx)}" y="${f1(sy)}" width="${f1(50 * km)}" height="9"/><rect x="${f1(sx + 50 * km)}" y="${f1(sy)}" width="${f1(50 * km)}" height="9"/>` +
+    [0, 100].map(k => `<text x="${f1(sx + k * km)}" y="${f1(sy - 10)}" text-anchor="middle">${k}${k === 100 ? " km" : ""}</text>`).join("") + `</g>`;
+  const nx = px(19.0), ny = py(37.15);
+  const nord = `<g class="m-nord"><path d="M${f1(nx)},${f1(ny - 44)}L${f1(nx + 14)},${f1(ny)}L${f1(nx)},${f1(ny - 11)}L${f1(nx - 14)},${f1(ny)}Z"/><text x="${f1(nx)}" y="${f1(ny + 26)}" text-anchor="middle">N</text></g>`;
+  const testo = (cls, m, an = "middle", r = 0) => `<text class="${cls}" x="${px(m.lon).toFixed(0)}" y="${py(m.lat).toFixed(0)}" text-anchor="${an}"${r ? ` transform="rotate(${r} ${px(m.lon).toFixed(0)} ${py(m.lat).toFixed(0)})"` : ""}>${esc(m.nome)}</text>`;
   svg.insertAdjacentHTML("beforeend",
-    `<rect class="m-mare-base" width="${M.w}" height="${M.h}"/>${fondo}<path class="m-est" d="${M.esteri}"/>
-    <path class="m-ita" d="${M.italia}"/><path class="m-reg" d="${M.regioni}"/>` + cornice() +
-    M.mari.map(m => `<text class="m-mare" x="${px(m.lon).toFixed(0)}" y="${py(m.lat).toFixed(0)}" text-anchor="middle" transform="rotate(${m.r} ${px(m.lon).toFixed(0)} ${py(m.lat).toFixed(0)})">${esc(m.nome)}</text>`).join("") +
+    `<rect class="m-mare-base" width="${M.w}" height="${M.h}"/><path class="m-grat" d="${grat}"/>
+    <path class="m-est" d="${M.esteri}"/><path class="m-ita" d="${M.italia}"/><path class="m-reg" d="${M.regioni}"/>` +
+    M.paesi.map(m => testo("m-paese", m, m.a)).join("") +
+    M.mari.map(m => testo("m-mare", m, "middle", m.r)).join("") + scala + nord +
+    `<rect class="m-cornice" x=".5" y=".5" width="${M.w - 1}" height="${M.h - 1}"/>` +
     porti.map(p => {
-      const r = 5 + Math.sqrt(p.n) * 3.6, x = px(p.lon), y = py(p.lat);
+      const r = 4 + Math.sqrt(p.n) * 3, x = px(p.lon), y = py(p.lat);
       const destra = p.mare === "Adriatico";
       const [dx, dy, an] = ETICHETTE[p.luogo] || [destra ? r + 7 : -(r + 8), 6, destra ? "start" : "end"];
-      const lab = p.n >= 3 ? `<text x="${(x + dx).toFixed(1)}" y="${(y + dy).toFixed(1)}" text-anchor="${an}">${esc(p.luogo)} <tspan>${p.n}</tspan></text>` : "";
-      return `<g class="m-porto" tabindex="0" role="button" data-luogo="${esc(p.luogo)}" aria-label="${esc(p.luogo)}: ${p.n} ${p.n === 1 ? "evento" : "eventi"}"><title>${esc(p.luogo)}: ${p.n} ${p.n === 1 ? "evento" : "eventi"}</title><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(1)}"/>${lab}</g>`;
+      const lab = p.n >= 3 ? `<text x="${f1(x + dx)}" y="${f1(y + dy)}" text-anchor="${an}">${esc(p.luogo)} <tspan>${p.n}</tspan></text>` : "";
+      return `<g class="m-porto" tabindex="0" role="button" data-luogo="${esc(p.luogo)}" aria-label="${esc(p.luogo)}: ${p.n} ${p.n === 1 ? "evento" : "eventi"}"><title>${esc(p.luogo)}: ${p.n} ${p.n === 1 ? "evento" : "eventi"}</title><circle cx="${f1(x)}" cy="${f1(y)}" r="${f1(r)}"/>${lab}</g>`;
     }).join(""));
   const marca = () => {
     const vivi = new Set(visibili.map(r => r.luogo));

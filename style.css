@@ -55,23 +55,24 @@ button,input,select{font:inherit;font-size:16px}
 .mappa{margin:0}
 .mappa svg{display:block;width:100%;height:auto;max-height:680px}
 .mappa figcaption{font-size:14px;color:var(--grigio);text-align:end;margin-top:4px}
-.m-mare-base{fill:#d2e4f4}
-.m-fondo{stroke:#fff;stroke-width:.8;stroke-opacity:.75;vector-effect:non-scaling-stroke}
-.m-fondo.f1{fill:#c0d8ee}.m-fondo.f2{fill:#adcbe7}.m-fondo.f3{fill:#9bbfe0}.m-fondo.f4{fill:#8ab3d9}
-.m-est{fill:#dcdad4;stroke:#9ea7b1;stroke-width:.8;vector-effect:non-scaling-stroke}
-.m-ita{fill:#fff;stroke:var(--notte);stroke-width:1.2;stroke-linejoin:round;vector-effect:non-scaling-stroke}
-.m-reg{fill:none;stroke:#cdd5de;stroke-width:.8;vector-effect:non-scaling-stroke}
-.m-gr-n{fill:var(--notte)}.m-gr-b{fill:#fff}
-.m-cornice{fill:none;stroke:var(--notte);stroke-width:1.4;vector-effect:non-scaling-stroke}.m-cornice.sottile{stroke-width:.8}
-.m-grad{font:400 15px var(--font);fill:#47698b}
-.m-mare{font:italic 300 24px var(--font);fill:#47698b;letter-spacing:.1em}
+.m-mare-base{fill:#e9ecf5}
+.m-grat{fill:none;stroke:#d9deea;stroke-width:.7;vector-effect:non-scaling-stroke}
+.m-est{fill:#fafbfd;stroke:#bfc6d4;stroke-width:.7;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.m-ita{fill:#fff;stroke:#61718c;stroke-width:.9;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.m-reg{fill:none;stroke:#d6dbe8;stroke-width:.8;vector-effect:non-scaling-stroke}
+.m-paese{font:600 17px var(--font);fill:#9aa3b6;letter-spacing:.42em;text-transform:uppercase}
+.m-mare{font:italic 400 23px var(--font);fill:#8592aa}
+.m-scala rect{fill:#fff;stroke:var(--notte);stroke-width:.8;vector-effect:non-scaling-stroke}.m-scala rect.pieno{fill:var(--notte)}
+.m-scala text{font:400 18px var(--font);fill:var(--grigio)}
+.m-nord path{fill:var(--notte)}.m-nord text{font:600 20px var(--font);fill:var(--notte)}
+.m-cornice{fill:none;stroke:#dde1ec;stroke-width:1;vector-effect:non-scaling-stroke}
 .m-porto{cursor:pointer}
-.m-porto circle{fill:var(--rosso);stroke:#fff;stroke-width:2.5}
+.m-porto circle{fill:var(--notte);stroke:#fff;stroke-width:2}
 .m-porto text{font:600 19px var(--font);fill:var(--notte);paint-order:stroke;stroke:#fff;stroke-width:5px;stroke-linejoin:round}
 .m-porto text tspan{font-weight:400;fill:var(--rosso)}
-.m-porto:hover circle,.m-porto:focus-visible circle,.m-porto.on circle{stroke:var(--notte);stroke-width:4}
-.m-porto.spento circle{fill:#9aa7b5}
-.m-porto.spento text{fill:#9aa7b5}
+.m-porto:hover circle,.m-porto:focus-visible circle,.m-porto.on circle{fill:var(--rosso)}
+.m-porto.spento circle{fill:#c3cad6}
+.m-porto.spento text{fill:#aab2c1}
 .m-porto:focus{outline:none}
 
 /* prossime regate, come la fila di notizie */
