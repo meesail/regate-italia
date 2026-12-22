@@ -1,0 +1,309 @@
+{
+ "_nota": "Pagine su racingrulesofsailing.org (RRS): evento = /documents/<evento>/event; bando, istruzioni, classifica = /documents/<id>. classifiche = l'evento ha classifiche pubblicate (ma non una sola finale). Edizione 2026: aggiornare quando escono gli eventi 2027.",
+ "regate": {
+  "coppa-carnevale": {
+   "anno": 2026,
+   "evento": 13619,
+   "bando": 176136,
+   "istruzioni": 179003,
+   "classifica": 179428,
+   "classifiche": true
+  },
+  "genova-sailing-week": {
+   "anno": 2026,
+   "evento": 13282,
+   "bando": 177750
+  },
+  "settimana-velica-internazionale": {
+   "anno": 2026,
+   "evento": 13563,
+   "bando": 178270,
+   "istruzioni": 179845,
+   "classifica": 180409,
+   "classifiche": true
+  },
+  "camp-d-area-del-tirreno-minialtura": {
+   "anno": 2026,
+   "evento": 13996
+  },
+  "pasquavela": {
+   "anno": 2026,
+   "evento": 13710,
+   "bando": 173453,
+   "istruzioni": 181523
+  },
+  "trofeo-porto-carlo-riva": {
+   "anno": 2026,
+   "evento": 13284,
+   "bando": 175762
+  },
+  "campionato-primaverile-orc": {
+   "anno": 2026,
+   "evento": 13851,
+   "bando": 182554,
+   "istruzioni": 183786,
+   "classifica": 184245,
+   "classifiche": true
+  },
+  "rotta-dei-florio": {
+   "anno": 2026,
+   "evento": 14229,
+   "bando": 182755,
+   "istruzioni": 184809
+  },
+  "scheria-cup": {
+   "anno": 2026,
+   "evento": 13605,
+   "bando": 184388,
+   "istruzioni": 184792
+  },
+  "regata-dei-due-golfi-narc": {
+   "anno": 2026,
+   "evento": 14278,
+   "bando": 180598,
+   "istruzioni": 184775,
+   "classifiche": true
+  },
+  "regate-di-primavera": {
+   "anno": 2026,
+   "evento": 13285,
+   "bando": 180744
+  },
+  "trofeo-punta-stendardo": {
+   "anno": 2026,
+   "evento": 13273,
+   "bando": 184376,
+   "istruzioni": 185817
+  },
+  "trofeo-reali-presidi-di-spagna": {
+   "anno": 2026,
+   "evento": 13554,
+   "bando": 178325,
+   "istruzioni": 185993,
+   "classifiche": true
+  },
+  "jonica-130": {
+   "anno": 2026,
+   "evento": 14713,
+   "bando": 186753,
+   "istruzioni": 186907,
+   "classifiche": true
+  },
+  "x2-lignano-duino": {
+   "anno": 2026,
+   "evento": 14714
+  },
+  "regata-dei-tre-golfi": {
+   "anno": 2026,
+   "evento": 13592,
+   "bando": 187269,
+   "istruzioni": 189329,
+   "classifiche": true
+  },
+  "memorial-allodi": {
+   "anno": 2026,
+   "evento": 14424,
+   "bando": 182804,
+   "istruzioni": 188649
+  },
+  "memorial-carlo-aleandri": {
+   "anno": 2026,
+   "evento": 14511,
+   "bando": 184544,
+   "istruzioni": 188795
+  },
+  "mediolanum-sailing-for-children": {
+   "anno": 2026,
+   "evento": 14273,
+   "bando": 182692,
+   "istruzioni": 188875,
+   "classifiche": true
+  },
+  "trofeo-rosa-dei-venti-narc": {
+   "anno": 2026,
+   "evento": 14908,
+   "bando": 189443,
+   "istruzioni": 191076,
+   "classifica": 192059,
+   "classifiche": true
+  },
+  "isole-sicilia-e-sardegna": {
+   "anno": 2026,
+   "evento": 14645,
+   "bando": 187213,
+   "istruzioni": 189571
+  },
+  "coppa-del-commodoro": {
+   "anno": 2026,
+   "evento": 14737,
+   "bando": 188481,
+   "istruzioni": 190086,
+   "classifica": 190438,
+   "classifiche": true
+  },
+  "la-100-di-montecristo": {
+   "anno": 2026,
+   "evento": 14046,
+   "bando": 185863,
+   "istruzioni": 188415
+  },
+  "eolian-cup": {
+   "anno": 2026,
+   "evento": 14916,
+   "bando": 189542,
+   "istruzioni": 191043
+  },
+  "24-ore-di-san-marino": {
+   "anno": 2026,
+   "evento": 14240,
+   "bando": 188260,
+   "istruzioni": 192255
+  },
+  "italian-cup": {
+   "anno": 2026,
+   "evento": 14094,
+   "bando": 184815,
+   "istruzioni": 191294
+  },
+  "portopiccolo-classic": {
+   "anno": 2026,
+   "evento": 14447,
+   "bando": 187403,
+   "istruzioni": 190814,
+   "classifica": 191650,
+   "classifiche": true
+  },
+  "comet-cup": {
+   "anno": 2026,
+   "evento": 14509,
+   "classifiche": true
+  },
+  "coppa-asteria": {
+   "anno": 2026,
+   "evento": 13714,
+   "bando": 191143,
+   "istruzioni": 192244
+  },
+  "brindisi-corfu": {
+   "anno": 2026,
+   "evento": 13833,
+   "bando": 185864,
+   "istruzioni": 192499,
+   "classifiche": true
+  },
+  "brindisi-valona": {
+   "anno": 2026,
+   "evento": 14925,
+   "classifiche": true
+  },
+  "loro-piana-giraglia": {
+   "anno": 2026,
+   "evento": 13261,
+   "bando": 194438
+  },
+  "citta-di-venezia-trofeo-artu-chiggiato": {
+   "anno": 2026,
+   "evento": 13314,
+   "bando": 194386,
+   "istruzioni": 194527,
+   "classifiche": true
+  },
+  "regata-della-galiola": {
+   "anno": 2026,
+   "evento": 13397,
+   "bando": 181599,
+   "istruzioni": 194366,
+   "classifica": 195221,
+   "classifiche": true
+  },
+  "coupe-gourmande": {
+   "anno": 2026,
+   "evento": 13398
+  },
+  "trofeo-miramare": {
+   "anno": 2026,
+   "evento": 14998,
+   "bando": 194674,
+   "istruzioni": 194676
+  },
+  "profumo-di-legno": {
+   "anno": 2026,
+   "evento": 13400,
+   "bando": 195318,
+   "istruzioni": 196951,
+   "classifica": 197435,
+   "classifiche": true
+  },
+  "civitanova-sebenico": {
+   "anno": 2026,
+   "evento": 14172,
+   "bando": 184727,
+   "istruzioni": 197621,
+   "classifiche": true
+  },
+  "trofeo-festivela": {
+   "anno": 2026,
+   "evento": 13399,
+   "classifiche": true
+  },
+  "trofeo-epaminonda-ceccarelli": {
+   "anno": 2026,
+   "evento": 14902,
+   "bando": 193149,
+   "istruzioni": 196958,
+   "classifiche": true
+  },
+  "regata-dei-cinque-fari": {
+   "anno": 2026,
+   "evento": 15043
+  },
+  "palermo-montecarlo": {
+   "anno": 2026,
+   "evento": 13423
+  },
+  "regata-delle-isole": {
+   "anno": 2026,
+   "evento": 13488
+  },
+  "regata-del-gargano": {
+   "anno": 2026,
+   "evento": 15486
+  },
+  "rigasa": {
+   "anno": 2026,
+   "evento": 14226
+  },
+  "trieste-s-giovanni-in-pelago-trieste": {
+   "anno": 2026,
+   "evento": 15657
+  },
+  "settimana-velica-int-narc": {
+   "anno": 2026,
+   "evento": 15658
+  },
+  "international-hannibal-classic": {
+   "anno": 2026,
+   "evento": 15677
+  },
+  "round-aeolian-race": {
+   "anno": 2026,
+   "evento": 15042
+  },
+  "citta-di-trieste": {
+   "anno": 2026,
+   "evento": 15659
+  },
+  "go-to-barcolana-da-ravenna-trofeo-gruppo-hera": {
+   "anno": 2026,
+   "evento": 15846
+  },
+  "barcolana-classic": {
+   "anno": 2026,
+   "evento": 15665
+  },
+  "coppa-italia-di-vela-d-altura": {
+   "anno": 2026,
+   "evento": 15423
+  }
+ }
+}

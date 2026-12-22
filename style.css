@@ -131,7 +131,7 @@ button.testo{background:none;border:0;color:var(--notte);text-decoration:underli
 .tessera.attesa b{font-size:15px;font-weight:600}
 .tessera.fatta{background:#9aa7b5}.tessera.fatta b{font-size:14px;font-weight:600}
 .r-ris{display:block;font-size:15px;color:var(--testo);margin-top:3px}.r-ris b{font-weight:600;color:var(--notte)}
-.r.con-ris{box-shadow:inset 3px 0 0 var(--rosso)}
+
 .tag.ris{border-color:var(--rosso);color:var(--rosso);font-weight:600}
 .r-cat{display:block;font-size:14px;color:var(--rosso);margin-bottom:2px}
 .r-cat i{display:inline-block;width:9px;height:9px;background:var(--c);margin-inline-end:6px}
@@ -188,8 +188,14 @@ dialog::backdrop{background:rgba(19,48,74,.6)}
 .azioni{display:flex;flex-wrap:wrap;gap:10px}
 .azioni .bottone.primo{background:var(--notte);color:#fff;border-color:var(--notte)}
 .avviso{font-size:15px;color:var(--grigio);margin:14px 0 0}
-.sk-ris{border-left:3px solid var(--rosso);background:var(--carta);padding:14px 16px 16px;margin:0 0 20px}
+.sk-ris{background:var(--carta);padding:14px 16px 16px;margin:0 0 20px}
 .sk-ris h3{margin:0 0 10px;font-size:18px;font-weight:600;color:var(--notte)}
 .sk-ris dl{margin:0 0 12px}
+.sk-ris .azioni{margin:0}
+.sk-doc{border-top:1px solid var(--riga);padding:14px 0 4px;margin:0 0 16px}
+.sk-doc h3{margin:0 0 8px;font-size:18px;font-weight:600;color:var(--notte)}
+.sk-doc ul{margin:0 0 6px;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:6px 22px}
+.sk-doc a{color:var(--notte);font-weight:600;text-underline-offset:3px}.sk-doc a:hover{color:var(--rosso)}
+.sk-doc small{color:var(--grigio);font-size:14px}
 .sk-nonris{border-left:3px solid #9aa7b5;padding:8px 14px;margin:0 0 20px;font-size:15px;color:var(--grigio)}
 @media(prefers-reduced-motion:no-preference){.r,.chip span,.bottone{transition:background .15s,color .15s}}
