@@ -33,7 +33,9 @@
     if (d.classifica) return { url: `${RRS}/documents/${d.classifica}`, anno: d.anno };
     if (d.classifiche) return { url: `${RRS}/documents/${d.evento}/event`, anno: d.anno };
     return null; };
-  const conRis = r => !!(risultato(r) || ufficiale(r));
+  // un'edizione puo' avere solo una nota (annullata, rinviata) senza vincitori
+  const vinto = x => !!(x && (x.compensato || x.reale));
+  const conRis = r => vinto(risultato(r)) || !!ufficiale(r);
   const breve = arr => {
     const x = giorno(arr[0][0]), y = giorno(arr[0][1]);
     const g = +x === +y ? `${x.getDate()}` : x.getMonth() === y.getMonth() ? `${x.getDate()}-${y.getDate()}` : `${x.getDate()}/${x.getMonth() + 1}-${y.getDate()}/${y.getMonth() + 1}`;
@@ -100,9 +102,9 @@
     const quando = r.confermata
       ? (r.date.length > 1 ? `${r.date.length} giornate: ${testoDate(r.date)}` : "")
       : (r.date2026.length ? `Nel 2026: ${testoDate(r.date2026)}` : "");
-    const ris = risultato(r), uff = ufficiale(r), annoRis = ris ? ris.anno : uff && uff.anno;
+    const ris = risultato(r), uff = ufficiale(r), annoRis = vinto(ris) ? ris.anno : uff && uff.anno;
     const vince = ris && (barca(ris.compensato) || barca(ris.reale));
-    const linea = ris ? `<span class="r-ris">Edizione ${ris.anno} conclusa: vince <b>${esc(vince)}</b>${ris.reale && barca(ris.reale) !== vince ? `, line honours a <b>${esc(barca(ris.reale))}</b>` : ""}</span>` : "";
+    const linea = ris && !vinto(ris) && ris.nota ? `<span class="r-ris">Edizione ${ris.anno}: ${esc(ris.nota)}</span>` : ris ? `<span class="r-ris">Edizione ${ris.anno} conclusa: vince <b>${esc(vince)}</b>${ris.reale && barca(ris.reale) !== vince ? `, line honours a <b>${esc(barca(ris.reale))}</b>` : ""}</span>` : "";
     const tags = [
       annoRis ? `<span class="tag ris">Risultati ${annoRis}</span>` : "",
       r.distanza ? `<span class="tag">${esc(r.distanza)}</span>` : "",
@@ -264,9 +266,9 @@
       `<button type="button" class="bottone" id="copia">Copia il link</button>`,
     ].join("");
     const ris = risultato(r), uff = ufficiale(r), doc = DOC[r.id];
-    const blocco = ris || uff ? `<section class="sk-ris"><h3>Edizione ${ris ? ris.anno : uff.anno} conclusa: i risultati</h3>${ris ? `<dl>${[
-        ["Vincitore in tempo compensato", ris.compensato], ["Line honours", ris.reale]].filter(([, v]) => v).map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join("")}</dl>` : ""}
-        <div class="azioni">${uff ? `<a class="bottone primo" href="${esc(uff.url)}" target="_blank" rel="noopener">Classifica ufficiale (Racing Rules of Sailing)</a>` : ""}${ris ? `<a class="bottone" href="${esc(ris.link)}" target="_blank" rel="noopener">${uff ? "Resoconto" : "Classifica e resoconto"} (${esc(ris.fonte)})</a>` : ""}</div></section>`
+    const blocco = ris || uff ? `<section class="sk-ris"><h3>Edizione ${ris ? ris.anno : uff.anno}${vinto(ris) || uff ? " conclusa: i risultati" : ""}</h3>${ris ? `<dl>${[
+        ["Vincitore in tempo compensato", ris.compensato], ["Line honours", ris.reale], ["Nota", ris.nota]].filter(([, v]) => v).map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join("")}</dl>` : ""}
+        <div class="azioni">${uff ? `<a class="bottone primo" href="${esc(uff.url)}" target="_blank" rel="noopener">Classifica ufficiale (Racing Rules of Sailing)</a>` : ""}${ris ? `<a class="bottone" href="${esc(ris.link)}" target="_blank" rel="noopener">${uff ? "Resoconto" : vinto(ris) ? "Classifica e resoconto" : "Notizia"} (${esc(ris.fonte)})</a>` : ""}</div></section>`
       : finita(r.date2026) ? `<p class="sk-nonris">Edizione 2026 conclusa. I risultati non sono ancora in archivio: li trovi sul sito ufficiale.</p>` : "";
     $("sk").innerHTML = `<div class="sk-testa"><h2 id="sk-nome">${esc(r.nome)}</h2><p>${r.confermata ? esc(testoDate(r.date)) + " 2027" + (finita(r.date) ? ", conclusa" : "") : "Data 2027 da confermare"}</p></div>
       <div class="sk-corpo">${blocco}<dl>${dl}</dl>${doc ? `<section class="sk-doc"><h3>Documenti ufficiali dell'edizione ${doc.anno}</h3><ul>${[

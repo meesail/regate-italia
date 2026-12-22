@@ -12,7 +12,7 @@ Il sito pubblica solo i campi pubblici: nome, porto, mare, tipo, distanza, date 
 Indirizzo: https://regate.michelelonghi.it (GitHub Pages, file `CNAME`).
 
 ## Risultati delle edizioni concluse
-- Sorgente: `risultati.json` (dati pubblici, uno per regata e per anno: line honours, vincitore in compensato, link alla fonte).
+- Sorgente: `risultati.json` (dati pubblici, uno per regata e per anno: line honours, vincitore in compensato, link alla fonte). Campo facoltativo `nota` per le edizioni annullate o rinviate: la regata mostra la nota ma non conta tra quelle "con i risultati".
 - Dopo una modifica: `python risultati_build.py` (controlla che gli id esistano in `regate.js`) e alza il `?v=N` in index.html.
 - Una regata 2027 si segna da sola come "conclusa" quando la sua ultima giornata è passata.
 - Documenti ufficiali (bando, istruzioni, classifica) su Racing Rules of Sailing: `documenti.json` (id evento e id dei documenti, edizione 2026). Lo stesso `python risultati_build.py` li mette in `risultati.js`. Il sito RRS blocca le richieste troppo fitte (errore 403): cercare a piccoli gruppi.

@@ -1,5 +1,5 @@
 {
- "_nota": "Risultati delle edizioni concluse. reale = line honours (primo al traguardo in tempo reale), compensato = vincitore in tempo compensato. Aggiungi un oggetto per ogni anno; poi python risultati_build.py.",
+ "_nota": "Risultati delle edizioni concluse. reale = line honours (primo al traguardo in tempo reale), compensato = vincitore in tempo compensato. Aggiungi un oggetto per ogni anno; poi python risultati_build.py. Campo facoltativo nota: per edizioni annullate o rinviate (senza vincitori) o per avvertenze.",
  "regate": {
   "pasquavela": [
    {
@@ -91,6 +91,24 @@
     "fonte": "cvtalamone.it"
    }
   ],
+  "coppa-regina-dei-paesi-bassi": [
+   {
+    "anno": 2026,
+    "reale": "Victory (Massimo Borselli), 29h30'12\"",
+    "compensato": "Chestress 3 (Giancarlo Ghislanzoni): primo ORC; Chestress (Petti Anserini) primo IRC",
+    "link": "https://www.circolovelaargentario.it/wp-content/uploads/2024/03/49%5E-COPPA-REGINA-PAESI-BASSI-ORC-DEFINITIVA.pdf",
+    "fonte": "classifica CNV Argentario"
+   }
+  ],
+  "100-miglia-del-medio-tirreno": [
+   {
+    "anno": 2026,
+    "reale": "Spirit (First 40.7, Patrizia Loberti), 17 ore",
+    "compensato": "Windy (Grand Soleil 40, Fabrizio Clemente): primo IRC e ORC, Trofeo Mario Scarpa",
+    "link": "https://www.uvai.eu/2026/05/11/windy-trionfa-alla-41-centomiglia-del-medio-tirreno/",
+    "fonte": "uvai.eu"
+   }
+  ],
   "regata-dei-tre-golfi": [
    {
     "anno": 2026,
@@ -98,6 +116,15 @@
     "compensato": "Summer Storm: overall ORC; Galateia: overall Maxi",
     "link": "https://tregolfisailingweek.com/en/2026",
     "fonte": "tregolfisailingweek.com"
+   }
+  ],
+  "100-miglia-alto-adriatico": [
+   {
+    "anno": 2026,
+    "reale": "Grey Goose (L'Aria 415, Andrea Boscolo)",
+    "compensato": "Andreborah (Solaris 36OD, Roberto Mattiuzzo): primo in tempo compensato, classe ORC C X2; Matrix (Farr 30, Carla Rigon) primo degli equipaggi completi",
+    "link": "https://www.velaveneta.it/2026/05/19/100-miglia-adriatica-2026-trionfano-andreborah-e-matrix-il-vivila-sailing-team-conquista-due-podi/",
+    "fonte": "velaveneta.it"
    }
   ],
   "151-miglia-cetilar": [
@@ -154,6 +181,25 @@
     "fonte": "pressmare.it"
    }
   ],
+  "riva-montecristo": [
+   {
+    "anno": 2026,
+    "reale": "Aria (Comet 41S, Carlo Alfano), 17h19'34\"",
+    "compensato": "Fahrenheit (Comet 38S, Giuseppe Massoni): primo IRC",
+    "link": "https://www.cnrt.it/Race.asp?ID=90",
+    "fonte": "cnrt.it"
+   }
+  ],
+  "viareggio-bastia-viareggio": [
+   {
+    "anno": 2026,
+    "reale": "",
+    "compensato": "",
+    "link": "https://sailonline.org/blog/2026/aug/17/viareggio-bastia-viareggio-2026-results/",
+    "fonte": "sailonline.org",
+    "nota": "non disputata, rinviata al 2027"
+   }
+  ],
   "brindisi-valona": [
    {
     "anno": 2026,
@@ -199,6 +245,16 @@
     "fonte": "palermo-montecarlo.it"
    }
   ],
+  "double-handed-trophy": [
+   {
+    "anno": 2026,
+    "reale": "Sagola (Farr 45) nella prova lunga di 58 miglia",
+    "compensato": "Joy (J122, Giuseppe Cascino, Manfredi Rizzuto): campione italiano ORC double handed classi A e B; Melagodo (First 34.7, Luca De Luca, Federico Serafini) in classe C; Chilavista: Trofeo Giovanni e Francesca",
+    "link": "https://sportvela.net/blog/2026/07/06/palermo-joy-e-melagodo-campioni-italiani-orc-double-handed/",
+    "fonte": "sportvela.net",
+    "nota": "nel 2026 si è corso a luglio, insieme al Campionato italiano ORC double handed"
+   }
+  ],
   "rigasa": [
    {
     "anno": 2026,
@@ -206,6 +262,35 @@
     "compensato": "QQ7: overall ORC; Mr Hyde (Marco Rusticali) in X2",
     "link": "https://www.riminitoday.it/sport/altro/rigasa-2026-qq7-vince-regata-altura.html",
     "fonte": "riminitoday.it"
+   }
+  ],
+  "trieste-s-giovanni-in-pelago-trieste": [
+   {
+    "anno": 2026,
+    "reale": "",
+    "compensato": "",
+    "link": "https://velanet.it/notizie/notizia.php/notizia_20913",
+    "fonte": "velanet.it",
+    "nota": "regata d'altura annullata per maltempo, sostituita da una costiera di 25 miglia nel Golfo di Trieste (line honours ad Arca SGR Marta 07)"
+   }
+  ],
+  "round-aeolian-race": [
+   {
+    "anno": 2026,
+    "reale": "Sagola (Farr 45), 19h30'22\", nuovo record",
+    "compensato": "Deneb (First 36.7, Sezione Velica Marina Militare): primo ORC, Trofeo Iannucci",
+    "link": "https://sportvela.net/blog/2026/10/01/round-aeolian-race-sagola-firma-il-record-deneb-vince-lorc/",
+    "fonte": "sportvela.net"
+   }
+  ],
+  "roma-giraglia": [
+   {
+    "anno": 2026,
+    "reale": "Swift 2 (Pogo 44, Giulio Ranzo), 36h15'",
+    "compensato": "Ammuina 3 (First 40.7, Carlo Alberto Scoppola): primo IRC e ORC",
+    "link": "https://www.cnrt.it/Document.asp?DocumentID=3693",
+    "fonte": "cnrt.it",
+    "nota": "percorso ridotto a Capraia per il maltempo"
    }
   ],
   "la-cinquanta": [
