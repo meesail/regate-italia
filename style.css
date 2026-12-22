@@ -50,8 +50,10 @@ button,input,select{font:inherit;font-size:16px}
 .eroe::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
   background:linear-gradient(90deg,rgba(243,246,249,.82) 0,rgba(243,246,249,.66) 34%,rgba(243,246,249,0) 47%)}
 .eroe-testo{padding-top:20px}
-.eroe h1{font-size:clamp(38px,3.8vw,56px);font-weight:600;line-height:1.02;margin:0 0 20px}
-.sotto{font-size:18px;line-height:1.5;max-width:44ch;margin:0 0 34px}
+/* il conto alla rovescia: il segnale di avviso suona a 5 minuti dalla partenza */
+.conto{margin:0 0 6px;font-size:clamp(48px,4.4vw,64px);line-height:1;font-weight:300;color:var(--rosso);font-variant-numeric:tabular-nums}
+.eroe h1{font-size:clamp(34px,3.5vw,50px);font-weight:700;line-height:1.04;margin:0 0 18px}
+.sotto{font-size:18px;line-height:1.5;max-width:44ch;margin:0 0 30px;text-wrap:pretty}
 .cifre{display:flex;flex-wrap:wrap;gap:12px 34px;margin:0 0 36px;padding-top:22px;border-top:1px solid rgba(19,48,74,.16)}
 .cifre p{margin:0;max-width:15ch;font-size:15px;line-height:1.3}
 .cifre b{display:block;font-size:46px;line-height:1;font-weight:600;color:var(--notte);margin-bottom:4px}

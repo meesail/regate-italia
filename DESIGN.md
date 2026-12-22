@@ -17,7 +17,7 @@ usiamo le **batimetriche**, cioè le linee di profondità del mare.
 
 ## Caratteri
 Solo **Titillium Web** (300, 400, 600, 700). Testo 17px con interlinea 1,68.
-Titoli in peso 500 e in blu notte, con il titolo dell'eroe a 600.
+Titoli in peso 500 e in blu notte, con il titolo dell'eroe a 700.
 Corsivo 300 per i nomi dei mari sulla mappa.
 
 ## Elementi
@@ -59,4 +59,8 @@ Corsivo 300 per i nomi dei mari sulla mappa.
   - porti in blu mare;
   - niente reticolo, cornice, scala, freccia del nord o nomi dei paesi;
   - sotto Tirreno e Adriatico c'è il numero di regate.
+- **Titolo** (proposta T2, scelta il 22/12/2026):
+  - sopra il titolo c'è un "5:00" rosso, in peso 300, come il conto alla rovescia del segnale di avviso;
+  - il titolo è "Mancano cinque minuti. La stagione 2027 è in calendario." in Titillium 700;
+  - il sottotitolo spiega il segnale di avviso: niente numeri di regate nel testo, quelli stanno nelle cifre.
 - Scartate il 22/12/2026: la bandiera P come sottofondo dell'eroe, prima tagliata e poi intera sull'asta; la barra blu notte in alto.
