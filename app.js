@@ -120,33 +120,44 @@
     marca();
   };
 
-  // ---- mappa
-  const B = M.bordi, K = 100, COS = Math.cos(41.5 * Math.PI / 180);
-  const px = lon => (lon - B.lon0) * K * COS, py = lat => (B.lat1 - lat) * K;
-  const W = px(B.lon1), H = py(B.lat0);
-  const percorso = pts => "M" + pts.map(([x, y]) => `${px(x).toFixed(1)},${py(y).toFixed(1)}`).join("L") + "Z";
+  // ---- mappa (dati veri in mappa.js: coste, batimetriche, confini regionali)
+  const B = M.bordi;
+  const px = lon => (lon - B.lon0) * B.k * B.cos, py = lat => (B.lat1 - lat) * B.k;
   const porti = [...R.reduce((m, r) => {
-    const p = m.get(r.luogo) || { luogo: r.luogo, lon: r.lon, lat: r.lat, n: 0 };
+    const p = m.get(r.luogo) || { luogo: r.luogo, lon: r.lon, lat: r.lat, mare: r.mare, n: 0 };
     p.n++; return m.set(r.luogo, p);
   }, new Map()).values()].filter(p => p.lon >= B.lon0).sort((a, b) => b.n - a.n);
-  const ETICHETTE = { "Caorle": [0, -22, "middle"], "Trieste": [22, 30, "start"] };
+  // etichetta verso il mare: a destra sull'Adriatico, a sinistra sul Tirreno; qualche porto vicino va spostato
+  const ETICHETTE = { "Caorle": [0, -20, "middle"], "Trieste": [16, 26, "start"] };
   const svg = $("mappa");
-  svg.setAttribute("viewBox", `0 0 ${W.toFixed(0)} ${H.toFixed(0)}`);
-  // batimetriche: tratti larghi lungo le coste, coperti da tratti appena piu' stretti color mare
-  const terre = [...M.esteri, M.italia, ...M.isole].map(percorso);
-  const iso = [170, 120, 80, 48, 22].map(w => terre.map(d =>
-    `<path class="m-iso" d="${d}" stroke="#2c5a80" stroke-width="${w}"/>`).join("") + terre.map(d =>
-    `<path class="m-iso" d="${d}" stroke="#13304a" stroke-width="${w - 3}"/>`).join("")).join("");
-  svg.insertAdjacentHTML("beforeend", iso +
-    M.esteri.map(p => `<path class="m-est" d="${percorso(p)}"/>`).join("") +
-    [M.italia, ...M.isole].map(p => `<path class="m-ita" d="${percorso(p)}"/>`).join("") +
-    M.mari.map(m => `<text class="m-mare" x="${px(m.lon)}" y="${py(m.lat)}" text-anchor="middle" transform="rotate(${m.r} ${px(m.lon)} ${py(m.lat)})">${esc(m.nome)}</text>`).join("") +
+  svg.setAttribute("viewBox", `0 0 ${M.w} ${M.h}`);
+  // cornice da carta nautica: scala dei gradi a tratti alterni, coordinate ogni 2 gradi
+  const cornice = () => {
+    const t = 8, out = [];
+    const tagli = (da, a, f, max) => [0, ...Array.from({ length: Math.floor(a) - Math.ceil(da) + 1 }, (_, i) => f(Math.ceil(da) + i)), max];
+    const xs = tagli(B.lon0, B.lon1, px, M.w), ys = tagli(B.lat0, B.lat1, py, M.h).sort((p, q) => p - q);
+    xs.slice(1).forEach((x, i) => { const x0 = xs[i], c = i % 2 ? "m-gr-b" : "m-gr-n";
+      out.push(`<rect class="${c}" x="${x0.toFixed(1)}" y="0" width="${(x - x0).toFixed(1)}" height="${t}"/><rect class="${c}" x="${x0.toFixed(1)}" y="${M.h - t}" width="${(x - x0).toFixed(1)}" height="${t}"/>`); });
+    ys.slice(1).forEach((y, i) => { const y0 = ys[i], c = i % 2 ? "m-gr-b" : "m-gr-n";
+      out.push(`<rect class="${c}" x="0" y="${y0.toFixed(1)}" width="${t}" height="${(y - y0).toFixed(1)}"/><rect class="${c}" x="${M.w - t}" y="${y0.toFixed(1)}" width="${t}" height="${(y - y0).toFixed(1)}"/>`); });
+    for (let lon = Math.ceil(B.lon0 / 2) * 2; lon < B.lon1; lon += 2)
+      out.push(`<text class="m-grad" x="${px(lon).toFixed(1)}" y="${M.h - t - 8}" text-anchor="middle">${lon}° E</text>`);
+    for (let lat = Math.ceil(B.lat0 / 2) * 2; lat < B.lat1; lat += 2)
+      out.push(`<text class="m-grad" x="${t + 8}" y="${(py(lat) + 5).toFixed(1)}">${lat}° N</text>`);
+    out.push(`<rect class="m-cornice" x="0" y="0" width="${M.w}" height="${M.h}"/><rect class="m-cornice sottile" x="${t}" y="${t}" width="${M.w - 2 * t}" height="${M.h - 2 * t}"/>`);
+    return out.join("");
+  };
+  const fondo = M.fondali.map((f, i) => `<path class="m-fondo f${i + 1}" d="${f.d}"><title>Oltre ${f.m} m di profondità</title></path>`).join("");
+  svg.insertAdjacentHTML("beforeend",
+    `<rect class="m-mare-base" width="${M.w}" height="${M.h}"/>${fondo}<path class="m-est" d="${M.esteri}"/>
+    <path class="m-ita" d="${M.italia}"/><path class="m-reg" d="${M.regioni}"/>` + cornice() +
+    M.mari.map(m => `<text class="m-mare" x="${px(m.lon).toFixed(0)}" y="${py(m.lat).toFixed(0)}" text-anchor="middle" transform="rotate(${m.r} ${px(m.lon).toFixed(0)} ${py(m.lat).toFixed(0)})">${esc(m.nome)}</text>`).join("") +
     porti.map(p => {
-      const r = 7 + Math.sqrt(p.n) * 4.5, x = px(p.lon), y = py(p.lat);
-      // etichetta: di norma a sinistra (verso terra); alcuni porti vicini vanno spostati
-      const [dx, dy, an] = ETICHETTE[p.luogo] || [-(r + 6), 7, "end"];
-      const lab = p.n >= 3 ? `<text x="${x + dx}" y="${y + dy}" text-anchor="${an}">${esc(p.luogo)} ${p.n}</text>` : "";
-      return `<g class="m-porto" tabindex="0" role="button" data-luogo="${esc(p.luogo)}" aria-label="${esc(p.luogo)}: ${p.n} ${p.n === 1 ? "evento" : "eventi"}"><title>${esc(p.luogo)}: ${p.n} ${p.n === 1 ? "evento" : "eventi"}</title><circle cx="${x}" cy="${y}" r="${r}"/>${lab}</g>`;
+      const r = 5 + Math.sqrt(p.n) * 3.6, x = px(p.lon), y = py(p.lat);
+      const destra = p.mare === "Adriatico";
+      const [dx, dy, an] = ETICHETTE[p.luogo] || [destra ? r + 7 : -(r + 8), 6, destra ? "start" : "end"];
+      const lab = p.n >= 3 ? `<text x="${(x + dx).toFixed(1)}" y="${(y + dy).toFixed(1)}" text-anchor="${an}">${esc(p.luogo)} <tspan>${p.n}</tspan></text>` : "";
+      return `<g class="m-porto" tabindex="0" role="button" data-luogo="${esc(p.luogo)}" aria-label="${esc(p.luogo)}: ${p.n} ${p.n === 1 ? "evento" : "eventi"}"><title>${esc(p.luogo)}: ${p.n} ${p.n === 1 ? "evento" : "eventi"}</title><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(1)}"/>${lab}</g>`;
     }).join(""));
   const marca = () => {
     const vivi = new Set(visibili.map(r => r.luogo));
