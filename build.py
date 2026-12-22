@@ -6,7 +6,9 @@ Ingresso (in data/):
 Uscita:
   regate.js           window.REGATE = [...]  (solo campi pubblici)
 
-Escluse di proposito: Note (K), Coefficiente (G), Partecipazioni (M/N/O).
+Escluse di proposito: Note (K) e Partecipazioni (M/N/O).
+Coefficiente (G): pubblico dal 22/12/2026, come chiesto da Michele: 1 per le veleggiate,
+coefficiente FIV/UVAI del foglio x 2 per le regate (1 x 2 se il foglio non ne ha uno). Da perfezionare.
 Le date 2027 non si deducono mai: se J e' vuota la regata e' "da confermare".
 Uso:  python build.py
 """
@@ -116,6 +118,33 @@ def tipo(cat, nome):
     return "nazionale"
 
 
+# equipaggi ammessi, dove nome e categoria del foglio non bastano
+EQUIPAGGI_FIX = {
+    "Roma / Riva per Tutti": ["X1", "X2", "Xtutti"],  # dal 2027 Roma Sailing Week: Roma per Uno, per Due, per Tutti
+}
+
+
+def equipaggi(nome, cat, x2):
+    if nome in EQUIPAGGI_FIX:
+        return EQUIPAGGI_FIX[nome]
+    n, c = nome.lower(), cat.lower()
+    if "solitario" in n or "solitario" in c or n.startswith("alone around"):
+        return ["X1"]
+    if n.startswith(("x2 ", "la x2 ")) or "in coppia" in c or "double handed trophy" in n:
+        return ["X2"]
+    return ["X2", "Xtutti"] if x2 else ["Xtutti"]
+
+
+def coefficiente(cat, nome, valore):
+    if tipo(cat, nome) == "veleggiata":
+        return 1.0
+    try:
+        base = float(str(valore).replace(",", "."))
+    except ValueError:
+        base = 1.0
+    return round(base * 2, 2)
+
+
 def categoria(cat):
     cat = cat.strip()
     if cat == "NORTH ADRIATIC RATING CIRCUIT":
@@ -217,6 +246,8 @@ def main():
             "luogo": luogo[0], "regione": luogo[1], "lon": luogo[2], "lat": luogo[3],
             "mare": pulisci(r[3]),
             "x2": r[4].strip().upper() == "TRUE",
+            "equipaggi": equipaggi(nome, r[5], r[4].strip().upper() == "TRUE"),
+            "coeff": coefficiente(r[5], nome, r[6]),
             "tipo": tipo(r[5], nome),
             "categoria": categoria(r[5]),
             "mn": nm, "distanza": ntesto,

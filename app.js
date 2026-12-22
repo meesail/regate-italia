@@ -105,11 +105,10 @@
     const ris = risultato(r), uff = ufficiale(r), annoRis = vinto(ris) ? ris.anno : uff && uff.anno;
     const vince = ris && (barca(ris.compensato) || barca(ris.reale));
     const linea = ris && !vinto(ris) && ris.nota ? `<span class="r-ris">Edizione ${ris.anno}: ${esc(ris.nota)}</span>` : ris ? `<span class="r-ris">Edizione ${ris.anno} conclusa: vince <b>${esc(vince)}</b>${ris.reale && barca(ris.reale) !== vince ? `, line honours a <b>${esc(barca(ris.reale))}</b>` : ""}</span>` : "";
-    const tags = [
-      annoRis ? `<span class="tag ris">Risultati ${annoRis}</span>` : "",
-      r.distanza ? `<span class="tag">${esc(r.distanza)}</span>` : "",
-      r.x2 ? `<span class="tag">X2</span>` : "",
-    ].join("");
+    const eq = r.equipaggi || (r.x2 ? ["X2", "Xtutti"] : ["Xtutti"]);
+    const tags = `<div class="c-ris">${annoRis ? `<span class="tag ris">Risultati ${annoRis}</span>` : ""}</div>
+      <div class="c-eq" aria-label="Equipaggi: ${esc(eq.join(", "))}">${eq.map(e => `<span class="tag">${esc(e)}</span>`).join("")}</div>
+      <div class="c-mn">${r.distanza ? `<b>${esc(r.distanza)}</b>` : `<b class="nd">miglia n.d.</b>`}<small>coeff. ${String(r.coeff ?? "").replace(".", ",")}</small></div>`;
     return `<li class="r${r.confermata && finita(r.date) ? " fatta" : ""}${annoRis ? " con-ris" : ""}" data-id="${esc(r.id)}">
       ${tessera(r)}
       <div><span class="r-cat" style="--c:${t.c}"><i></i>${esc(t.t)}</span>
