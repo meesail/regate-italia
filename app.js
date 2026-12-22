@@ -373,36 +373,47 @@
   }))));
 }
 
-// Bandiera dell'eroe: sventola per qualche secondo all'apertura, poi resta ferma con una piega leggera.
+// Bandiera dell'eroe: la P blu in filigrana, con il quadrato bianco attorno al blocco del titolo.
+// Sventola per qualche secondo all'apertura, poi resta ferma con una piega leggera.
 (() => {
-  const svg = document.getElementById("bandiera");
-  if (!svg) return;
+  const svg = document.getElementById("bandiera"), eroe = svg && svg.closest(".eroe"), testo = eroe && eroe.querySelector(".eroe-testo");
+  if (!testo) return;
   const telo = svg.querySelector(".telo"), quadro = svg.querySelector(".quadro"), ombra = svg.querySelector(".ombra"),
-    grad = svg.querySelector("#pieghe");
-  const X0 = 6, Y0 = 6, W = 140, H = 96, QW = 56, QH = 44, NS = "http://www.w3.org/2000/svg";
-  const stop = [...Array(9)].map((_, i) => { const s = document.createElementNS(NS, "stop"); s.setAttribute("offset", i / 8); s.setAttribute("stop-color", "#071d3a"); grad.appendChild(s); return s; });
-  const onda = (x, A, f) => A * (x / W) * Math.sin(2 * Math.PI * 1.15 * (x / W) - f);
+    grad = svg.querySelector("#pieghe"), NS = "http://www.w3.org/2000/svg";
+  const stop = [...Array(13)].map((_, i) => { const s = document.createElementNS(NS, "stop"); s.setAttribute("offset", i / 12); s.setAttribute("stop-color", "#071d3a"); grad.appendChild(s); return s; });
+  let G; // geometria in pixel dell'eroe: telo e quadrato
+  const misura = () => {
+    const e = eroe.getBoundingClientRect(), t = testo.getBoundingClientRect(), pad = 34;
+    const q = { x0: t.left - e.left - pad, y0: t.top - e.top - pad, x1: t.right - e.left + pad, y1: t.bottom - e.top + pad };
+    const qw = q.x1 - q.x0, qh = q.y1 - q.y0;
+    // nella bandiera P il quadrato occupa circa un terzo del telo, al centro
+    G = { w: e.width, h: e.height, q, x0: q.x0 - qw, x1: q.x1 + qw, y0: q.y0 - qh, y1: q.y1 + qh };
+    svg.setAttribute("viewBox", `0 0 ${e.width} ${e.height}`);
+    grad.setAttribute("x1", G.x0); grad.setAttribute("x2", G.x1);
+  };
+  const L = () => G.x1 - G.x0;
+  const onda = (x, A, f) => A * ((x - G.x0) / L()) * Math.sin(2 * Math.PI * 1.15 * ((x - G.x0) / L()) - f);
   const rett = (x0, x1, y0, y1, A, f) => {
-    const su = [], giu = [];
-    for (let x = x0; x <= x1 + .01; x += 4) { const dy = onda(x, A, f); su.push(`${(X0 + x).toFixed(1)},${(Y0 + y0 + dy).toFixed(1)}`); giu.unshift(`${(X0 + x).toFixed(1)},${(Y0 + y1 + dy).toFixed(1)}`); }
+    const su = [], giu = [], n = 48;
+    for (let i = 0; i <= n; i++) { const x = x0 + (x1 - x0) * i / n, dy = onda(x, A, f);
+      su.push(`${x.toFixed(1)},${(y0 + dy).toFixed(1)}`); giu.unshift(`${x.toFixed(1)},${(y1 + dy).toFixed(1)}`); }
     return `M${su.join("L")}L${giu.join("L")}Z`;
   };
-  const disegna = (A, f) => {
-    const d = rett(0, W, 0, H, A, f);
+  const disegna = (a, f) => {
+    const A = a * L() / 140, d = rett(G.x0, G.x1, G.y0, G.y1, A, f);
     telo.setAttribute("d", d); ombra.setAttribute("d", d);
-    quadro.setAttribute("d", rett((W - QW) / 2, (W + QW) / 2, (H - QH) / 2, (H + QH) / 2, A, f));
-    // le pieghe: piu' scuro dove il telo scende, pendenza dell'onda
-    stop.forEach((s, i) => { const x = i / 8 * W, k = Math.cos(2 * Math.PI * 1.15 * (x / W) - f) * (x / W);
-      s.setAttribute("stop-opacity", Math.max(0, -k * A / 40).toFixed(3)); });
+    quadro.setAttribute("d", rett(G.q.x0, G.q.x1, G.q.y0, G.q.y1, A, f));
+    stop.forEach((s, i) => { const u = i / 12, k = Math.cos(2 * Math.PI * 1.15 * u - f) * u;
+      s.setAttribute("stop-opacity", Math.max(0, -k * a / 40).toFixed(3)); });
   };
-  const RIPOSO = 6.5, riposo = 2.2;
-  if (matchMedia("(prefers-reduced-motion: reduce)").matches) { disegna(RIPOSO, riposo); return; }
+  const RIPOSO = 2.2, FASE = 2.2;
+  misura(); disegna(RIPOSO, FASE);
+  new ResizeObserver(() => { misura(); disegna(RIPOSO, FASE); }).observe(eroe);
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   const DUR = 3600, t0 = performance.now();
   const passo = t => {
     const p = Math.min(1, (t - t0) / DUR), smorza = 1 - p * p * (3 - 2 * p);
-    // la fase rallenta fino a fermarsi sulla posizione di riposo
-    const f = riposo + (1 - p) * (1 - p) * 14;
-    disegna(RIPOSO + 8 * smorza, f);
+    disegna(RIPOSO + 4 * smorza, FASE + (1 - p) * (1 - p) * 14);   // la fase rallenta fino a fermarsi
     if (p < 1) requestAnimationFrame(passo);
   };
   requestAnimationFrame(passo);

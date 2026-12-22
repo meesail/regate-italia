@@ -43,10 +43,10 @@ button,input,select{font:inherit;font-size:16px}
 /* eroe: fondo chiaro con batimetriche, cartina come immagine principale */
 .eroe{display:grid;grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr);gap:40px;padding:40px var(--largo) 32px;align-items:center}
 .eroe.chiara{--fondo-b:#f3f6f9}
-/* la bandiera blu del marchio, issata sopra il titolo: l'unico colore pieno della pagina */
-.bandiera{display:block;width:clamp(104px,12vw,168px);height:auto;margin:0 0 22px -4px;overflow:visible}
+/* la bandiera blu del marchio come sottofondo dell'eroe, in filigrana: il quadrato bianco della P racchiude il titolo (geometria in app.js) */
+.eroe{position:relative;isolation:isolate;overflow:hidden}
+.bandiera{position:absolute;inset:0;z-index:-1;width:100%;height:100%;opacity:.32;pointer-events:none}
 .bandiera .telo{fill:var(--bandiera)}.bandiera .quadro{fill:#fff}
-.bandiera .asta{stroke:var(--notte);stroke-width:2.5}.bandiera .pomo{fill:var(--notte)}
 .eroe h1{font-size:clamp(40px,5.4vw,70px);font-weight:600;line-height:1;margin:0 0 18px}
 .sotto{font-size:18px;max-width:44ch;margin:0 0 28px}
 .cifre{display:flex;flex-wrap:wrap;gap:12px 40px;margin:0 0 28px}
