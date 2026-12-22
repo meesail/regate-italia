@@ -372,3 +372,38 @@
     Porto: r.luogo, Regione: r.regione, Mare: r.mare, Tipo: tipoDi(r.tipo).t, Distanza: r.distanza, X2: r.x2 ? "sì" : "", "Vincitore ultima edizione": risultato(r) ? barca(risultato(r).compensato) || barca(risultato(r).reale) : "", "Sito ufficiale": r.url,
   }))));
 }
+
+// Bandiera dell'eroe: sventola per qualche secondo all'apertura, poi resta ferma con una piega leggera.
+(() => {
+  const svg = document.getElementById("bandiera");
+  if (!svg) return;
+  const telo = svg.querySelector(".telo"), quadro = svg.querySelector(".quadro"), ombra = svg.querySelector(".ombra"),
+    grad = svg.querySelector("#pieghe");
+  const X0 = 6, Y0 = 6, W = 140, H = 96, QW = 56, QH = 44, NS = "http://www.w3.org/2000/svg";
+  const stop = [...Array(9)].map((_, i) => { const s = document.createElementNS(NS, "stop"); s.setAttribute("offset", i / 8); s.setAttribute("stop-color", "#071d3a"); grad.appendChild(s); return s; });
+  const onda = (x, A, f) => A * (x / W) * Math.sin(2 * Math.PI * 1.15 * (x / W) - f);
+  const rett = (x0, x1, y0, y1, A, f) => {
+    const su = [], giu = [];
+    for (let x = x0; x <= x1 + .01; x += 4) { const dy = onda(x, A, f); su.push(`${(X0 + x).toFixed(1)},${(Y0 + y0 + dy).toFixed(1)}`); giu.unshift(`${(X0 + x).toFixed(1)},${(Y0 + y1 + dy).toFixed(1)}`); }
+    return `M${su.join("L")}L${giu.join("L")}Z`;
+  };
+  const disegna = (A, f) => {
+    const d = rett(0, W, 0, H, A, f);
+    telo.setAttribute("d", d); ombra.setAttribute("d", d);
+    quadro.setAttribute("d", rett((W - QW) / 2, (W + QW) / 2, (H - QH) / 2, (H + QH) / 2, A, f));
+    // le pieghe: piu' scuro dove il telo scende, pendenza dell'onda
+    stop.forEach((s, i) => { const x = i / 8 * W, k = Math.cos(2 * Math.PI * 1.15 * (x / W) - f) * (x / W);
+      s.setAttribute("stop-opacity", Math.max(0, -k * A / 40).toFixed(3)); });
+  };
+  const RIPOSO = 6.5, riposo = 2.2;
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) { disegna(RIPOSO, riposo); return; }
+  const DUR = 3600, t0 = performance.now();
+  const passo = t => {
+    const p = Math.min(1, (t - t0) / DUR), smorza = 1 - p * p * (3 - 2 * p);
+    // la fase rallenta fino a fermarsi sulla posizione di riposo
+    const f = riposo + (1 - p) * (1 - p) * 14;
+    disegna(RIPOSO + 8 * smorza, f);
+    if (p < 1) requestAnimationFrame(passo);
+  };
+  requestAnimationFrame(passo);
+})();
