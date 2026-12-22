@@ -1,4 +1,4 @@
-# Design system del sito "Regate in Italia"
+# Design system del sito "Segnale di avviso"
 
 Riferimento scelto da Michele il 22/12/2026: lo stile di caibo.it (CAI Bologna).
 Prendiamo solo lo stile: niente logo, nome o immagini del CAI. Al posto delle curve di livello

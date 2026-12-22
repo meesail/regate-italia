@@ -1,4 +1,4 @@
-// Regate in Italia: calendario, filtri, mappa e scheda. Dati in regate.js (da build.py).
+// Segnale di avviso: calendario, filtri, mappa e scheda. Dati in regate.js (da build.py).
 {
   const R = window.REGATE || [], META = window.REGATE_META || {}, M = window.MAPPA;
   const $ = id => document.getElementById(id);
@@ -179,7 +179,7 @@
       return ["BEGIN:VEVENT", `UID:${r.id}-${i}@regate.michelelonghi.it`, `DTSTAMP:${ymd(new Date())}T000000Z`,
         `DTSTART;VALUE=DATE:${ymd(giorno(a))}`, `DTEND;VALUE=DATE:${ymd(f)}`, `SUMMARY:${t(r.nome)}`,
         `LOCATION:${t(r.luogo + ", " + r.regione)}`, r.url ? `URL:${r.url}` : "", "END:VEVENT"].filter(Boolean).join("\r\n"); });
-    return ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Regate in Italia//IT", ...ev, "END:VCALENDAR"].join("\r\n");
+    return ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Segnale di avviso//IT", ...ev, "END:VCALENDAR"].join("\r\n");
   };
   const apri = id => {
     const r = R.find(x => x.id === id); if (!r) return;

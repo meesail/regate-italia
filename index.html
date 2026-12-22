@@ -3,19 +3,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Regate in Italia</title>
-<meta name="claude:search" content="Prototipo di sito pubblico con il calendario delle regate d'altura e delle veleggiate in Italia per la stagione 2027. Si cerca e si filtra per mare, regione, tipo e distanza, si vede ogni regata su una mappa dell'Italia con le linee batimetriche e si apre la scheda con date, sito ufficiale e link per il calendario. Stile da sito di club: blu notte, bianco, date in rosso, batimetriche sullo sfondo.">
+<title>Segnale di avviso</title>
+<meta name="claude:search" content="Segnale di avviso: prototipo di sito pubblico con il calendario delle regate d'altura e delle veleggiate in Italia per la stagione 2027. Si cerca e si filtra per mare, regione, tipo e distanza, si vede ogni regata su una mappa dell'Italia con le linee batimetriche e si apre la scheda con date, sito ufficiale e link per il calendario. Stile da sito di club: blu notte, bianco, date in rosso, batimetriche sullo sfondo.">
 <meta name="description" content="Il calendario delle regate d'altura e delle veleggiate in Italia: date 2027, località, distanze e siti ufficiali dei circoli.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Titillium+Web:ital,wght@0,300;0,400;0,600;0,700;1,300;1,400&display=swap">
-<link rel="stylesheet" href="style.css?v=2">
+<link rel="stylesheet" href="style.css?v=3">
 </head>
 <body>
 <header class="barra">
-  <a class="marchio" href="#calendario" aria-label="Regate in Italia, vai al calendario">
+  <a class="marchio" href="#calendario" aria-label="Segnale di avviso, vai al calendario">
     <svg viewBox="0 0 30 22" aria-hidden="true"><rect width="30" height="22" fill="#0e60c6"/><rect x="9" y="6" width="12" height="10" fill="#fff"/></svg>
-    <span>Regate in Italia</span>
+    <span>Segnale di avviso</span>
   </a>
   <nav class="scroll" aria-label="Sezioni">
     <a href="#calendario">Calendario</a>
@@ -119,10 +119,11 @@
 </main>
 
 <footer class="piede batimetria scura">
-  <p class="piede-marchio">Regate in Italia</p>
+  <p class="piede-marchio">Segnale di avviso</p>
+  <p>Il calendario delle regate e veleggiate in Italia.</p>
   <p>Le date vengono dai siti ufficiali dei circoli e dai calendari FIV e UVAI, ultimo controllo il <span id="controllo">22/12/2026</span>. Prima di partire controlla sempre il bando della regata.</p>
   <p>Quando una data 2027 non è ancora uscita la regata resta "da confermare": il periodo dell'edizione 2026 è solo un riferimento.</p>
-  <p>Versione di prova con nome provvisorio. I moduli non inviano ancora nulla. Mappa indicativa, non per la navigazione.</p>
+  <p>Versione di prova. I moduli non inviano ancora nulla. Mappa indicativa, non per la navigazione.</p>
 </footer>
 
 <dialog id="scheda" aria-labelledby="sk-nome">
@@ -132,7 +133,7 @@
 
 <script src="mappa.js?v=2"></script>
 <script src="regate.js?v=2"></script>
-<script src="app.js?v=2"></script>
+<script src="app.js?v=3"></script>
 <script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
 </body>
 </html>
