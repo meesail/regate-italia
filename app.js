@@ -149,6 +149,26 @@
   const nx = px(19.0), ny = py(37.15);
   const nord = `<g class="m-nord"><path d="M${f1(nx)},${f1(ny - 44)}L${f1(nx + 14)},${f1(ny)}L${f1(nx)},${f1(ny - 11)}L${f1(nx - 14)},${f1(ny)}Z"/><text x="${f1(nx)}" y="${f1(ny + 26)}" text-anchor="middle">N</text></g>`;
   const testo = (cls, m, an = "middle", r = 0) => `<text class="${cls}" x="${px(m.lon).toFixed(0)}" y="${py(m.lat).toFixed(0)}" text-anchor="${an}"${r ? ` transform="rotate(${r} ${px(m.lon).toFixed(0)} ${py(m.lat).toFixed(0)})"` : ""}>${esc(m.nome)}</text>`;
+  // posizione dei cerchi: quelli che si toccano si allontanano un poco, con una molla che li tiene vicini al porto
+  porti.forEach(p => {
+    p.ax = px(p.lon); p.ay = py(p.lat);
+    const q = RICHIAMI[p.luogo];
+    p.fisso = !!q; p.r = q ? 15 : 10.5 + Math.sqrt(p.n) * 1.6;
+    p.cx = q ? px(q[0]) : p.ax; p.cy = q ? py(q[1]) : p.ay;
+  });
+  for (let giro = 0; giro < 300; giro++) {
+    for (let i = 0; i < porti.length; i++) for (let j = i + 1; j < porti.length; j++) {
+      const a = porti[i], b = porti[j];
+      let vx = b.cx - a.cx, vy = b.cy - a.cy, d = Math.hypot(vx, vy);
+      const min = a.r + b.r + 2;
+      if (d >= min) continue;
+      if (d < .01) { vx = 0; vy = 1; d = 1; }
+      const spinta = (min - d) / d, wa = a.fisso ? 0 : b.fisso ? 1 : .5, wb = 1 - wa;
+      if (!a.fisso) { a.cx -= vx * spinta * wa; a.cy -= vy * spinta * wa; }
+      if (!b.fisso) { b.cx += vx * spinta * wb; b.cy += vy * spinta * wb; }
+    }
+    porti.forEach(p => { if (!p.fisso) { p.cx += (p.ax - p.cx) * .03; p.cy += (p.ay - p.cy) * .03; } });
+  }
   svg.insertAdjacentHTML("beforeend",
     `<rect class="m-mare-base" width="${M.w}" height="${M.h}"/><path class="m-grat" d="${grat}"/>
     <path class="m-est" d="${M.esteri}"/><path class="m-ita" d="${M.italia}"/><path class="m-reg" d="${M.regioni}"/>` +
@@ -156,19 +176,21 @@
     M.mari.map(m => testo("m-mare", m, "middle", m.r)).join("") + scala + nord +
     `<rect class="m-cornice" x=".5" y=".5" width="${M.w - 1}" height="${M.h - 1}"/>` +
     porti.map(p => {
-      const x = px(p.lon), y = py(p.lat), q = RICHIAMI[p.luogo];
+      const x = p.ax, y = p.ay, q = RICHIAMI[p.luogo];
       const intesta = `<g class="m-porto${q ? " richiamo" : ""}" tabindex="0" role="button" data-luogo="${esc(p.luogo)}" aria-label="${esc(p.luogo)}: ${p.n} ${p.n === 1 ? "evento" : "eventi"}"><title>${esc(p.luogo)}: ${p.n} ${p.n === 1 ? "evento" : "eventi"}</title>`;
       if (q) {
         const cx = px(q[0]), cy = py(q[1]), rc = 15, dx = q[2] === "d" ? rc + 7 : -(rc + 7);
         return intesta + `<path class="filo" d="M${f1(x)},${f1(y)}L${f1(cx)},${f1(cy)}"/><circle class="punto" cx="${f1(x)}" cy="${f1(y)}" r="3.5"/>` +
-          `<circle cx="${f1(cx)}" cy="${f1(cy)}" r="${rc}"/><text class="num" x="${f1(cx)}" y="${f1(cy + 5.5)}" text-anchor="middle">${p.n}</text>` +
+          `<circle cx="${f1(cx)}" cy="${f1(cy)}" r="${rc}"/><text class="num${p.n > 9 ? " due" : ""}" x="${f1(cx)}" y="${f1(cy + 5.5)}" text-anchor="middle">${p.n}</text>` +
           `<text x="${f1(cx + dx)}" y="${f1(cy + 6)}" text-anchor="${q[2] === "d" ? "start" : "end"}">${esc(p.luogo)}</text></g>`;
       }
-      const r = 4 + Math.sqrt(p.n) * 3;
+      const r = p.r, cx = p.cx, cy = p.cy;
       const destra = p.mare === "Adriatico";
       const [dx, dy, an] = ETICHETTE[p.luogo] || [destra ? r + 7 : -(r + 8), 6, destra ? "start" : "end"];
-      const lab = p.n >= 3 ? `<text x="${f1(x + dx)}" y="${f1(y + dy)}" text-anchor="${an}">${esc(p.luogo)} <tspan>${p.n}</tspan></text>` : "";
-      return intesta + `<circle cx="${f1(x)}" cy="${f1(y)}" r="${f1(r)}"/>${lab}</g>`;
+      const lab = p.n >= 3 ? `<text x="${f1(cx + dx)}" y="${f1(cy + dy)}" text-anchor="${an}">${esc(p.luogo)}</text>` : "";
+      // se il cerchio e' stato spostato per non coprire un vicino, una linea lo lega al porto
+      const filo = Math.hypot(cx - x, cy - y) > r * .6 ? `<path class="filo" d="M${f1(x)},${f1(y)}L${f1(cx)},${f1(cy)}"/><circle class="punto" cx="${f1(x)}" cy="${f1(y)}" r="3"/>` : "";
+      return intesta + filo + `<circle cx="${f1(cx)}" cy="${f1(cy)}" r="${f1(r)}"/><text class="num${p.n > 9 ? " due" : ""}" x="${f1(cx)}" y="${f1(cy + 5)}" text-anchor="middle">${p.n}</text>${lab}</g>`;
     }).join(""));
   const marca = () => {
     const vivi = new Set(visibili.map(r => r.luogo));

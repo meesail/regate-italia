@@ -69,14 +69,13 @@ button,input,select{font:inherit;font-size:16px}
 .m-porto{cursor:pointer}
 .m-porto circle{fill:var(--notte);stroke:#fff;stroke-width:2}
 .m-porto text{font:600 19px var(--font);fill:var(--notte);paint-order:stroke;stroke:#fff;stroke-width:5px;stroke-linejoin:round}
-.m-porto text tspan{font-weight:400;fill:var(--rosso)}
 .m-porto:hover circle,.m-porto:focus-visible circle,.m-porto.on circle{fill:var(--rosso)}
 .m-porto.spento circle{fill:#c3cad6}
 .m-porto.spento text{fill:#aab2c1}
 .m-porto:focus{outline:none}
 .m-porto .filo{fill:none;stroke:#61718c;stroke-width:.9;vector-effect:non-scaling-stroke}
 .m-porto .punto{stroke-width:1.5}
-.m-porto text.num{font:600 16px var(--font);fill:#fff;stroke:none}
+.m-porto text.num{font:600 15px var(--font);fill:#fff;stroke:none;pointer-events:none}.m-porto text.num.due{font-size:14px;letter-spacing:-.03em}
 .m-porto.spento .filo{stroke:#c3cad6}
 
 /* prossime regate, come la fila di notizie */
