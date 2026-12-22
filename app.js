@@ -291,7 +291,6 @@
     $("filtri").reset(); $("q").value = ""; stato.luogo = ""; leggi();
   };
   $("azzera").addEventListener("click", azzera);
-  $("vai-ris").addEventListener("click", () => { $("ris").checked = true; leggi(); });
   $("luogo-attivo").addEventListener("click", e => { if (e.target.id === "via-luogo") { stato.luogo = ""; disegna(); } });
   for (const [f, out, msg] of [["f-segnala", "s-esito", "Versione di prova: la regata non è stata inviata. Nel sito vero arriverà alla redazione."], ["f-news", "n-esito", "Versione di prova: l'iscrizione non è stata registrata."]]) {
     $(f).addEventListener("submit", e => { e.preventDefault(); $(out).textContent = msg; });
@@ -300,7 +299,6 @@
   // ---- intestazione
   $("n-tot").textContent = R.length;
   $("n-conf").textContent = R.filter(r => r.confermata).length;
-  $("n-ris").textContent = R.filter(conRis).length;
   if (META.controllo) $("controllo").textContent = META.controllo;
   const prossime = R.filter(r => r.confermata).flatMap(r => r.date.slice(0, 1).map(d => ({ r, d })))
     .filter(x => giorno(x.d[1]) >= oggi).sort((a, b) => giorno(a.d[0]) - giorno(b.d[0])).slice(0, 5);
