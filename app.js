@@ -373,7 +373,7 @@
   }))));
 }
 
-// Bandiera dell'eroe: la P blu in filigrana, con il quadrato bianco attorno al blocco del titolo.
+// Bandiera dell'eroe: la P blu in filigrana, intera sull'asta, dietro il titolo.
 // Sventola per qualche secondo all'apertura, poi resta ferma con una piega leggera.
 (() => {
   const svg = document.getElementById("bandiera"), eroe = svg && svg.closest(".eroe"), testo = eroe && eroe.querySelector(".eroe-testo");
@@ -381,15 +381,22 @@
   const telo = svg.querySelector(".telo"), quadro = svg.querySelector(".quadro"), ombra = svg.querySelector(".ombra"),
     grad = svg.querySelector("#pieghe"), NS = "http://www.w3.org/2000/svg";
   const stop = [...Array(13)].map((_, i) => { const s = document.createElementNS(NS, "stop"); s.setAttribute("offset", i / 12); s.setAttribute("stop-color", "#071d3a"); grad.appendChild(s); return s; });
-  let G; // geometria in pixel dell'eroe: telo e quadrato
+  const asta = svg.querySelector(".asta"), pomo = svg.querySelector(".pomo"), drizza = svg.querySelector(".drizza");
+  let G; // geometria in pixel dell'eroe: asta a sinistra del titolo, telo che vola verso destra
   const misura = () => {
-    const e = eroe.getBoundingClientRect(), t = testo.getBoundingClientRect(), pad = 34;
-    const q = { x0: t.left - e.left - pad, y0: t.top - e.top - pad, x1: t.right - e.left + pad, y1: t.bottom - e.top + pad };
-    const qw = q.x1 - q.x0, qh = q.y1 - q.y0;
-    // nella bandiera P il quadrato occupa circa un terzo del telo, al centro
-    G = { w: e.width, h: e.height, q, x0: q.x0 - qw, x1: q.x1 + qw, y0: q.y0 - qh, y1: q.y1 + qh };
+    const e = eroe.getBoundingClientRect(), t = testo.getBoundingClientRect();
+    const ax = Math.max(10, t.left - e.left - 34), top = 26;
+    // il telo deve finire prima della cartina, se la cartina sta a fianco del testo
+    const m = eroe.querySelector(".mappa").getBoundingClientRect(), fianco = m.left > t.right;
+    const W = Math.max(260, Math.min(e.width - ax - 8, fianco ? m.left - e.left - ax - 22 : t.width * 1.1)), H = W * 0.62;
+    const x0 = ax + 3, y0 = top + 10, qw = W * 0.4, qh = H * 0.44;
+    G = { w: e.width, h: e.height, x0, x1: x0 + W, y0, y1: y0 + H,
+      q: { x0: x0 + (W - qw) / 2, x1: x0 + (W + qw) / 2, y0: y0 + (H - qh) / 2, y1: y0 + (H + qh) / 2 } };
     svg.setAttribute("viewBox", `0 0 ${e.width} ${e.height}`);
     grad.setAttribute("x1", G.x0); grad.setAttribute("x2", G.x1);
+    asta.setAttribute("x1", ax); asta.setAttribute("x2", ax); asta.setAttribute("y1", top); asta.setAttribute("y2", fianco ? e.height + 10 : G.y1 + 50);   // sul telefono l'asta si ferma presto, per non correre lungo il testo
+    pomo.setAttribute("cx", ax); pomo.setAttribute("cy", top - 4);
+    drizza.setAttribute("x1", ax + 2); drizza.setAttribute("x2", ax + 2); drizza.setAttribute("y1", G.y1); drizza.setAttribute("y2", fianco ? e.height + 10 : G.y1 + 50);
   };
   const L = () => G.x1 - G.x0;
   const onda = (x, A, f) => A * ((x - G.x0) / L()) * Math.sin(2 * Math.PI * 1.15 * ((x - G.x0) / L()) - f);
@@ -406,14 +413,14 @@
     stop.forEach((s, i) => { const u = i / 12, k = Math.cos(2 * Math.PI * 1.15 * u - f) * u;
       s.setAttribute("stop-opacity", Math.max(0, -k * a / 40).toFixed(3)); });
   };
-  const RIPOSO = 2.2, FASE = 2.2;
+  const RIPOSO = 7, FASE = 2.2;
   misura(); disegna(RIPOSO, FASE);
   new ResizeObserver(() => { misura(); disegna(RIPOSO, FASE); }).observe(eroe);
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   const DUR = 3600, t0 = performance.now();
   const passo = t => {
     const p = Math.min(1, (t - t0) / DUR), smorza = 1 - p * p * (3 - 2 * p);
-    disegna(RIPOSO + 4 * smorza, FASE + (1 - p) * (1 - p) * 14);   // la fase rallenta fino a fermarsi
+    disegna(RIPOSO + 7 * smorza, FASE + (1 - p) * (1 - p) * 14);   // la fase rallenta fino a fermarsi
     if (p < 1) requestAnimationFrame(passo);
   };
   requestAnimationFrame(passo);
