@@ -146,11 +146,11 @@ button.testo{background:none;border:0;color:var(--notte);text-decoration:underli
 .r-nome{font-weight:600;font-size:19px;line-height:1.25;background:none;border:0;padding:0;color:var(--notte);text-align:start;cursor:pointer}
 .r-luogo{display:block;font-size:15px;color:var(--grigio);margin-top:2px}
 .r-luogo em{font-style:normal;color:var(--testo)}
-.r-tag{display:grid;grid-template-columns:128px 150px 104px;gap:14px;align-items:center}
+.r-tag{display:grid;grid-template-columns:128px 84px 104px;gap:14px;align-items:center}
 .c-ris{display:flex;justify-content:flex-end}
 .colonne{flex-basis:100%;display:grid;grid-template-columns:68px minmax(0,1fr) auto;gap:6px 20px;padding:0 8px;margin-bottom:-8px;font-size:13px;color:var(--grigio)}
 .colonne .c-mn{display:block;text-align:end}
-.c-eq{display:flex;gap:6px;justify-content:flex-start}
+.c-eq{display:flex;flex-direction:column;gap:4px;align-items:flex-start}
 .c-mn{display:flex;flex-direction:column;align-items:flex-end;line-height:1.25;white-space:nowrap}
 .c-mn b{font-size:15px;font-weight:600;color:var(--notte)}
 .c-mn b.nd{font-weight:400;color:var(--grigio)}
@@ -168,6 +168,7 @@ button.testo{background:none;border:0;color:var(--notte);text-decoration:underli
   .r{grid-template-columns:64px minmax(0,1fr)}
   .tessera{width:64px}
   .colonne{display:none}
+  .c-eq{flex-direction:row}
   .r-tag{grid-column:2;grid-template-columns:auto auto 1fr;justify-items:start}
   .c-mn{flex-direction:row;gap:8px;align-items:baseline;justify-self:end}
   .barra nav a:not(:first-child){display:none}
