@@ -1,5 +1,5 @@
 {
- "_nota": "Risultati delle edizioni concluse. reale = primo al traguardo (tempo reale), compensato = vincitore in tempo compensato. Aggiungi un oggetto per ogni anno; poi python risultati_build.py.",
+ "_nota": "Risultati delle edizioni concluse. reale = line honours (primo al traguardo in tempo reale), compensato = vincitore in tempo compensato. Aggiungi un oggetto per ogni anno; poi python risultati_build.py.",
  "regate": {
   "pasquavela": [
    {
@@ -121,7 +121,7 @@
   "transadriatica": [
    {
     "anno": 2026,
-    "reale": "Seven J Seven (Dario Perini), primo all'arrivo a Novigrad",
+    "reale": "Seven J Seven (Dario Perini), line honours a Novigrad",
     "compensato": "Ozons (Philippe Ferrete): primo classe Libera, Trofeo Livio De Marchi",
     "link": "https://www.saily.it/2026/06/09/venezia-novigrad-la-41a-transadriatica-dominata-da-seven-j-seven-e-ozons/",
     "fonte": "saily.it"

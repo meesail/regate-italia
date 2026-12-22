@@ -102,7 +102,7 @@
       : (r.date2026.length ? `Nel 2026: ${testoDate(r.date2026)}` : "");
     const ris = risultato(r), uff = ufficiale(r), annoRis = ris ? ris.anno : uff && uff.anno;
     const vince = ris && (barca(ris.compensato) || barca(ris.reale));
-    const linea = ris ? `<span class="r-ris">Edizione ${ris.anno} conclusa: vince <b>${esc(vince)}</b>${ris.reale && barca(ris.reale) !== vince ? `, primo al traguardo <b>${esc(barca(ris.reale))}</b>` : ""}</span>` : "";
+    const linea = ris ? `<span class="r-ris">Edizione ${ris.anno} conclusa: vince <b>${esc(vince)}</b>${ris.reale && barca(ris.reale) !== vince ? `, line honours a <b>${esc(barca(ris.reale))}</b>` : ""}</span>` : "";
     const tags = [
       annoRis ? `<span class="tag ris">Risultati ${annoRis}</span>` : "",
       r.distanza ? `<span class="tag">${esc(r.distanza)}</span>` : "",
@@ -254,7 +254,7 @@
       ["Mare", esc(r.mare)],
       ["Tipo", esc(t.t) + (r.categoria ? `<br><small>${esc(r.categoria)}</small>` : "")],
       ["Distanza", r.distanza ? esc(r.distanza) : "Non indicata"],
-      ["Equipaggio", r.x2 ? "Prevista la classe in doppio (X2)" : ""],
+      ["Equipaggio", r.x2 ? "Prevista la classe double handed (X2)" : ""],
       ["Organizza", esc(r.organizza)],
     ].filter(([, v]) => v).map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join("");
     const az = [
@@ -265,7 +265,7 @@
     ].join("");
     const ris = risultato(r), uff = ufficiale(r), doc = DOC[r.id];
     const blocco = ris || uff ? `<section class="sk-ris"><h3>Edizione ${ris ? ris.anno : uff.anno} conclusa: i risultati</h3>${ris ? `<dl>${[
-        ["Vincitore in tempo compensato", ris.compensato], ["Primo al traguardo", ris.reale]].filter(([, v]) => v).map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join("")}</dl>` : ""}
+        ["Vincitore in tempo compensato", ris.compensato], ["Line honours", ris.reale]].filter(([, v]) => v).map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join("")}</dl>` : ""}
         <div class="azioni">${uff ? `<a class="bottone primo" href="${esc(uff.url)}" target="_blank" rel="noopener">Classifica ufficiale (Racing Rules of Sailing)</a>` : ""}${ris ? `<a class="bottone" href="${esc(ris.link)}" target="_blank" rel="noopener">${uff ? "Resoconto" : "Classifica e resoconto"} (${esc(ris.fonte)})</a>` : ""}</div></section>`
       : finita(r.date2026) ? `<p class="sk-nonris">Edizione 2026 conclusa. I risultati non sono ancora in archivio: li trovi sul sito ufficiale.</p>` : "";
     $("sk").innerHTML = `<div class="sk-testa"><h2 id="sk-nome">${esc(r.nome)}</h2><p>${r.confermata ? esc(testoDate(r.date)) + " 2027" + (finita(r.date) ? ", conclusa" : "") : "Data 2027 da confermare"}</p></div>
