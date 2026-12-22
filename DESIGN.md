@@ -39,3 +39,8 @@ Corsivo 300 per i nomi dei mari sulla mappa.
 - Ombre sulle schede, angoli molto arrotondati e sfumature.
 - Altri colori di accento oltre al rosso.
 - Foto prese da altri siti.
+
+## Termini di vela
+- Per il doppio si scrive "double handed" (sigla X2), non "in doppio".
+- Per il primo al traguardo in tempo reale si scrive "line honours".
+- Il vincitore in tempo compensato resta "vincitore in tempo compensato" (oppure "overall").
