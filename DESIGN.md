@@ -7,9 +7,9 @@ usiamo le **batimetriche**, cioè le linee di profondità del mare.
 ## Colori
 | Nome | Hex | Uso |
 |---|---|---|
-| Blu notte | `#13304A` | barra, eroe, fasce scure, titoli, tessere data |
+| Blu notte | `#13304A` | testo della testata, fasce scure, titoli, tessere data |
 | Blu notte 2 | `#1D4466` / `#2C5A80` | batimetriche sul blu, paesi vicini sulla mappa |
-| Blu mare | `#0E60C6` | marchio, fuoco della tastiera, regate nazionali |
+| Blu mare | `#0E60C6` | marchio, porti sulla mappa, fuoco della tastiera, regate nazionali |
 | Rosso | `#BC0000` | date, categorie, boe sulla mappa (unico accento) |
 | Testo | `#4D4D4D` | testo corrente |
 | Bianco / Bianco fantasma / Carta | `#FFFFFF` / `#F8F8FF` / `#F2F2F2` | fasce alternate |
@@ -45,9 +45,18 @@ Corsivo 300 per i nomi dei mari sulla mappa.
 - Per il primo al traguardo in tempo reale si scrive "line honours".
 - Il vincitore in tempo compensato resta "vincitore in tempo compensato" (oppure "overall").
 
-## Bandiera dell'eroe
-- Il sottofondo dell'eroe è la bandiera P del marchio (blu `#0e60c6`, variabile `--bandiera`), intera e riconoscibile: asta con pomo, drizza, telo che ondeggia con il bordo libero visibile e il quadrato bianco al centro.
-- È issata a sinistra del titolo. Il telo (al 20%) passa dietro il titolo e finisce prima della cartina. Quando la cartina è sotto il testo, il telo è largo come il testo e l'asta si accorcia.
-- Non farla più grande dell'eroe: tagliata, non si capisce più che è una bandiera (prova scartata il 22/12/2026).
-- Sventola circa 3,5 secondi all'apertura e poi resta ferma. Con "riduci movimento" è ferma da subito.
-- Il blu della bandiera non si usa altrove.
+## Testata ed eroe (proposta 6b, scelta da Michele il 22/12/2026)
+- **Testata** chiara e semitrasparente (bianco al 72% con sfocatura), alta 92px (64px sul telefono), appoggiata sopra l'eroe. Modello: la testata di 151miglia.it.
+  - Marchio a sinistra (bandiera P 40px e nome a 22px).
+  - Menu a destra in maiuscolo, 14px grassetto: la voce attiva è sottolineata in rosso.
+- **Eroe**: la cartina occupa la parte destra.
+  - Sale appena sotto la testata: i richiami di Trieste devono restare visibili.
+  - Sborda un poco a destra e sfuma ai lati nello sfondo con le batimetriche.
+- Il testo sta a sinistra, sul mare libero: non deve sovrapporsi all'Italia. Sotto il testo c'è un velo chiaro che sfuma verso la cartina.
+  - Niente riquadro dietro al testo.
+  - I numeri sono separati da una riga sottile.
+- **Cartina pulita**:
+  - porti in blu mare;
+  - niente reticolo, cornice, scala, freccia del nord o nomi dei paesi;
+  - sotto Tirreno e Adriatico c'è il numero di regate.
+- Scartate il 22/12/2026: la bandiera P come sottofondo dell'eroe, prima tagliata e poi intera sull'asta; la barra blu notte in alto.

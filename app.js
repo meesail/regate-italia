@@ -158,17 +158,10 @@
   const svg = $("mappa");
   svg.setAttribute("viewBox", `0 0 ${M.w} ${M.h}`);
   const f1 = v => v.toFixed(1);
-  // reticolo leggero ogni 2 gradi, sotto le terre
-  let grat = "";
-  for (let lon = Math.ceil(B.lon0 / 2) * 2; lon < B.lon1; lon += 2) grat += `M${f1(px(lon))},0V${M.h}`;
-  for (let lat = Math.ceil(B.lat0 / 2) * 2; lat < B.lat1; lat += 2) grat += `M0,${f1(py(lat))}H${M.w}`;
-  // scala grafica (100 km = 0,9 gradi di latitudine) e freccia del nord
-  const km = B.k / 111.2, sx = px(6.6), sy = py(38.35);
-  const scala = `<g class="m-scala"><rect class="pieno" x="${f1(sx)}" y="${f1(sy)}" width="${f1(50 * km)}" height="9"/><rect x="${f1(sx + 50 * km)}" y="${f1(sy)}" width="${f1(50 * km)}" height="9"/>` +
-    [0, 100].map(k => `<text x="${f1(sx + k * km)}" y="${f1(sy - 10)}" text-anchor="middle">${k}${k === 100 ? " km" : ""}</text>`).join("") + `</g>`;
-  const nx = px(19.0), ny = py(37.15);
-  const nord = `<g class="m-nord"><path d="M${f1(nx)},${f1(ny - 44)}L${f1(nx + 14)},${f1(ny)}L${f1(nx)},${f1(ny - 11)}L${f1(nx - 14)},${f1(ny)}Z"/><text x="${f1(nx)}" y="${f1(ny + 26)}" text-anchor="middle">N</text></g>`;
-  const testo = (cls, m, an = "middle", r = 0) => `<text class="${cls}" x="${px(m.lon).toFixed(0)}" y="${py(m.lat).toFixed(0)}" text-anchor="${an}"${r ? ` transform="rotate(${r} ${px(m.lon).toFixed(0)} ${py(m.lat).toFixed(0)})"` : ""}>${esc(m.nome)}</text>`;
+  // nomi dei mari; sotto Tirreno e Adriatico il numero di regate (il Ligure conta nel Tirreno)
+  const MARI = { "Mar Tirreno": R.filter(r => r.mare === "Tirreno").length, "Mar Adriatico": R.filter(r => r.mare === "Adriatico").length };
+  const testo = (cls, m, an = "middle", r = 0, n = 0) => { const x = px(m.lon).toFixed(0), y = py(m.lat).toFixed(0);
+    return `<text class="${cls}${n ? " grande" : ""}" x="${x}" y="${y}" text-anchor="${an}"${r ? ` transform="rotate(${r} ${x} ${y})"` : ""}>${esc(m.nome)}${n ? `<tspan class="quante" x="${x}" dy="24">${n} regate</tspan>` : ""}</text>`; };
   // posizione dei cerchi: quelli che si toccano si allontanano un poco, con una molla che li tiene vicini al porto
   porti.forEach(p => {
     p.ax = px(p.lon); p.ay = py(p.lat);
@@ -190,11 +183,8 @@
     porti.forEach(p => { if (!p.fisso) { p.cx += (p.ax - p.cx) * .03; p.cy += (p.ay - p.cy) * .03; } });
   }
   svg.insertAdjacentHTML("beforeend",
-    `<rect class="m-mare-base" width="${M.w}" height="${M.h}"/><path class="m-grat" d="${grat}"/>
-    <path class="m-est" d="${M.esteri}"/><path class="m-ita" d="${M.italia}"/><path class="m-reg" d="${M.regioni}"/>` +
-    M.paesi.map(m => testo("m-paese", m, m.a)).join("") +
-    M.mari.map(m => testo("m-mare", m, "middle", m.r)).join("") + scala + nord +
-    `<rect class="m-cornice" x=".5" y=".5" width="${M.w - 1}" height="${M.h - 1}"/>` +
+    `<path class="m-est" d="${M.esteri}"/><path class="m-ita" d="${M.italia}"/><path class="m-reg" d="${M.regioni}"/>` +
+    M.mari.map(m => testo("m-mare", m, "middle", m.r, MARI[m.nome])).join("") +
     porti.map(p => {
       const x = p.ax, y = p.ay, q = RICHIAMI[p.luogo];
       const intesta = `<g class="m-porto${q ? " richiamo" : ""}" tabindex="0" role="button" data-luogo="${esc(p.luogo)}" aria-label="${esc(p.luogo)}: ${p.n} ${p.n === 1 ? "evento" : "eventi"}"><title>${esc(p.luogo)}: ${p.n} ${p.n === 1 ? "evento" : "eventi"}</title>`;
@@ -372,56 +362,3 @@
     Porto: r.luogo, Regione: r.regione, Mare: r.mare, Tipo: tipoDi(r.tipo).t, Distanza: r.distanza, X2: r.x2 ? "sì" : "", "Vincitore ultima edizione": risultato(r) ? barca(risultato(r).compensato) || barca(risultato(r).reale) : "", "Sito ufficiale": r.url,
   }))));
 }
-
-// Bandiera dell'eroe: la P blu in filigrana, intera sull'asta, dietro il titolo.
-// Sventola per qualche secondo all'apertura, poi resta ferma con una piega leggera.
-(() => {
-  const svg = document.getElementById("bandiera"), eroe = svg && svg.closest(".eroe"), testo = eroe && eroe.querySelector(".eroe-testo");
-  if (!testo) return;
-  const telo = svg.querySelector(".telo"), quadro = svg.querySelector(".quadro"), ombra = svg.querySelector(".ombra"),
-    grad = svg.querySelector("#pieghe"), NS = "http://www.w3.org/2000/svg";
-  const stop = [...Array(13)].map((_, i) => { const s = document.createElementNS(NS, "stop"); s.setAttribute("offset", i / 12); s.setAttribute("stop-color", "#071d3a"); grad.appendChild(s); return s; });
-  const asta = svg.querySelector(".asta"), pomo = svg.querySelector(".pomo"), drizza = svg.querySelector(".drizza");
-  let G; // geometria in pixel dell'eroe: asta a sinistra del titolo, telo che vola verso destra
-  const misura = () => {
-    const e = eroe.getBoundingClientRect(), t = testo.getBoundingClientRect();
-    const ax = Math.max(10, t.left - e.left - 34), top = 26;
-    // il telo deve finire prima della cartina, se la cartina sta a fianco del testo
-    const m = eroe.querySelector(".mappa").getBoundingClientRect(), fianco = m.left > t.right;
-    const W = Math.max(260, Math.min(e.width - ax - 8, fianco ? m.left - e.left - ax - 22 : t.width * 1.1)), H = W * 0.62;
-    const x0 = ax + 3, y0 = top + 10, qw = W * 0.4, qh = H * 0.44;
-    G = { w: e.width, h: e.height, x0, x1: x0 + W, y0, y1: y0 + H,
-      q: { x0: x0 + (W - qw) / 2, x1: x0 + (W + qw) / 2, y0: y0 + (H - qh) / 2, y1: y0 + (H + qh) / 2 } };
-    svg.setAttribute("viewBox", `0 0 ${e.width} ${e.height}`);
-    grad.setAttribute("x1", G.x0); grad.setAttribute("x2", G.x1);
-    asta.setAttribute("x1", ax); asta.setAttribute("x2", ax); asta.setAttribute("y1", top); asta.setAttribute("y2", fianco ? e.height + 10 : G.y1 + 50);   // sul telefono l'asta si ferma presto, per non correre lungo il testo
-    pomo.setAttribute("cx", ax); pomo.setAttribute("cy", top - 4);
-    drizza.setAttribute("x1", ax + 2); drizza.setAttribute("x2", ax + 2); drizza.setAttribute("y1", G.y1); drizza.setAttribute("y2", fianco ? e.height + 10 : G.y1 + 50);
-  };
-  const L = () => G.x1 - G.x0;
-  const onda = (x, A, f) => A * ((x - G.x0) / L()) * Math.sin(2 * Math.PI * 1.15 * ((x - G.x0) / L()) - f);
-  const rett = (x0, x1, y0, y1, A, f) => {
-    const su = [], giu = [], n = 48;
-    for (let i = 0; i <= n; i++) { const x = x0 + (x1 - x0) * i / n, dy = onda(x, A, f);
-      su.push(`${x.toFixed(1)},${(y0 + dy).toFixed(1)}`); giu.unshift(`${x.toFixed(1)},${(y1 + dy).toFixed(1)}`); }
-    return `M${su.join("L")}L${giu.join("L")}Z`;
-  };
-  const disegna = (a, f) => {
-    const A = a * L() / 140, d = rett(G.x0, G.x1, G.y0, G.y1, A, f);
-    telo.setAttribute("d", d); ombra.setAttribute("d", d);
-    quadro.setAttribute("d", rett(G.q.x0, G.q.x1, G.q.y0, G.q.y1, A, f));
-    stop.forEach((s, i) => { const u = i / 12, k = Math.cos(2 * Math.PI * 1.15 * u - f) * u;
-      s.setAttribute("stop-opacity", Math.max(0, -k * a / 40).toFixed(3)); });
-  };
-  const RIPOSO = 7, FASE = 2.2;
-  misura(); disegna(RIPOSO, FASE);
-  new ResizeObserver(() => { misura(); disegna(RIPOSO, FASE); }).observe(eroe);
-  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  const DUR = 3600, t0 = performance.now();
-  const passo = t => {
-    const p = Math.min(1, (t - t0) / DUR), smorza = 1 - p * p * (3 - 2 * p);
-    disegna(RIPOSO + 7 * smorza, FASE + (1 - p) * (1 - p) * 14);   // la fase rallenta fino a fermarsi
-    if (p < 1) requestAnimationFrame(passo);
-  };
-  requestAnimationFrame(passo);
-})();

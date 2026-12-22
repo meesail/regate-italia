@@ -5,7 +5,6 @@
   --notte:#13304a;      /* dominante: barra, eroe, titoli, fasce scure */
   --notte-2:#1d4466;    /* batimetriche sul blu */
   --mare:#0e60c6;       /* link, fuoco, marchio */
-  --bandiera:#0e60c6;   /* blu della bandiera del marchio, solo per la bandiera */
   --rosso:#bc0000;      /* accento: date, boe */
   --testo:#4d4d4d;
   --fondo:#ffffff;
@@ -15,6 +14,7 @@
   --grigio:#7c7c7c;
   --font:"Titillium Web",system-ui,-apple-system,"Segoe UI",sans-serif;
   --largo:max(16px,calc((100% - 1200px)/2));
+  --barra-h:92px;       /* altezza della testata chiara, sopra l'eroe */
 }
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:72px}
@@ -32,50 +32,49 @@ button,input,select{font:inherit;font-size:16px}
 .batimetria.chiara{--fondo-b:var(--carta)}
 .eroe.batimetria{--fondo-b:#f3f6f9}
 
-/* barra */
-.barra{display:flex;align-items:center;gap:24px;padding:12px var(--largo);background:var(--notte);color:#fff}
-.marchio{display:flex;align-items:center;gap:10px;text-decoration:none;font-weight:600;font-size:19px;white-space:nowrap;letter-spacing:.01em}
-.marchio svg{width:30px;height:22px;flex:none}
-.barra nav{display:flex;gap:4px;margin-inline-start:auto}
-.barra nav a{text-decoration:none;padding:10px 12px;font-size:17px;font-weight:500;white-space:nowrap;border-bottom:2px solid transparent}
-.barra nav a:hover{border-bottom-color:#fff}
+/* barra: fascia chiara e semitrasparente appoggiata sull'eroe (modello 151miglia.it) */
+.barra{position:absolute;inset:0 0 auto;z-index:5;height:var(--barra-h);display:flex;align-items:center;gap:24px;padding:0 var(--largo);
+  background:rgba(255,255,255,.72);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-bottom:1px solid rgba(19,48,74,.08);color:var(--notte)}
+.marchio{display:flex;align-items:center;gap:14px;text-decoration:none;font-weight:600;font-size:22px;line-height:1;white-space:nowrap;letter-spacing:.01em}
+.marchio svg{width:40px;height:29px;flex:none}
+.barra nav{display:flex;gap:34px;margin-inline-start:auto}
+.barra nav a{text-decoration:none;padding:6px 0;font-size:14px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;white-space:nowrap;border-bottom:2px solid transparent}
+.barra nav a:hover{color:var(--rosso)}
+.barra nav a.attiva{border-bottom-color:var(--rosso)}
 
-/* eroe: fondo chiaro con batimetriche, cartina come immagine principale */
-.eroe{display:grid;grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr);gap:40px;padding:40px var(--largo) 32px;align-items:center}
+/* eroe: la cartina grande a destra, che sale sotto la testata e sfuma ai lati; il testo a sinistra, sul mare libero */
+.eroe{position:relative;isolation:isolate;overflow:hidden;display:grid;grid-template-columns:minmax(0,470fr) minmax(0,730fr);gap:26px;
+  padding:calc(var(--barra-h) + 56px) var(--largo) 24px;align-items:start}
 .eroe.chiara{--fondo-b:#f3f6f9}
-/* la bandiera P del marchio come sottofondo dell'eroe: intera, issata sull'asta, dietro il titolo (geometria in app.js) */
-.eroe{position:relative;isolation:isolate;overflow:hidden}
-.bandiera{position:absolute;inset:0;z-index:-1;width:100%;height:100%;pointer-events:none}
-.bandiera .telo-g{opacity:.2}.bandiera .telo{fill:var(--bandiera)}.bandiera .quadro{fill:#fff}
-.bandiera .asta{stroke:var(--notte);stroke-width:5;opacity:.28;stroke-linecap:round}.bandiera .pomo{fill:var(--notte);opacity:.28}
-.bandiera .drizza{stroke:var(--notte);stroke-width:1.2;opacity:.25}
-.eroe h1{font-size:clamp(40px,5.4vw,70px);font-weight:600;line-height:1;margin:0 0 18px}
-.sotto{font-size:18px;max-width:44ch;margin:0 0 28px}
-.cifre{display:flex;flex-wrap:wrap;gap:12px 40px;margin:0 0 28px}
-.cifre p{margin:0;max-width:15ch;font-size:16px;line-height:1.3}
-.cifre b{display:block;font-size:52px;line-height:1;font-weight:700;color:var(--notte);margin-bottom:4px}
+/* velo chiaro sul lato del testo, per leggerlo bene sopra le batimetriche */
+.eroe::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background:linear-gradient(90deg,rgba(243,246,249,.82) 0,rgba(243,246,249,.66) 34%,rgba(243,246,249,0) 47%)}
+.eroe-testo{padding-top:20px}
+.eroe h1{font-size:clamp(38px,3.8vw,56px);font-weight:600;line-height:1.02;margin:0 0 20px}
+.sotto{font-size:18px;line-height:1.5;max-width:44ch;margin:0 0 34px}
+.cifre{display:flex;flex-wrap:wrap;gap:12px 34px;margin:0 0 36px;padding-top:22px;border-top:1px solid rgba(19,48,74,.16)}
+.cifre p{margin:0;max-width:15ch;font-size:15px;line-height:1.3}
+.cifre b{display:block;font-size:46px;line-height:1;font-weight:600;color:var(--notte);margin-bottom:4px}
 .cifre p:nth-child(2) b{color:var(--rosso)}
 .cifre a{color:inherit;text-decoration:none}.cifre a b{color:var(--notte);text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:6px}.cifre a:hover b{color:var(--rosso)}
 .cerca span{display:block;font-size:15px;margin-bottom:4px}
 .cerca input{width:100%;max-width:460px;min-height:48px;border:0;border-bottom:1px solid var(--notte);background:transparent;color:var(--notte);padding:8px 0;font-size:18px}
 .cerca input::placeholder{color:#8a96a3}
 .cerca input:focus{outline:none;border-bottom-width:2px}
-.mappa{margin:0}
-.mappa svg{display:block;width:100%;height:auto;max-height:680px}
-.mappa figcaption{font-size:14px;color:var(--grigio);text-align:end;margin-top:4px}
-.m-mare-base{fill:#e9ecf5}
-.m-grat{fill:none;stroke:#d9deea;stroke-width:.7;vector-effect:non-scaling-stroke}
+/* la cartina sale appena sotto la testata (i richiami di Trieste restano visibili) e sborda un poco a destra; i lati sfumano nello sfondo */
+.mappa{margin:-64px calc(-1 * clamp(0px, var(--largo) - 30px, 90px)) 0 0}
+.mappa svg{display:block;width:100%;height:auto;
+  -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 48px,#000 calc(100% - 60px),transparent 100%);
+  mask-image:linear-gradient(90deg,transparent 0,#000 48px,#000 calc(100% - 60px),transparent 100%)}
+.mappa figcaption{font-size:14px;color:var(--grigio);text-align:end;margin:4px 60px 0 0}
 .m-est{fill:#fafbfd;stroke:#bfc6d4;stroke-width:.7;stroke-linejoin:round;vector-effect:non-scaling-stroke}
 .m-ita{fill:#fff;stroke:#61718c;stroke-width:.9;stroke-linejoin:round;vector-effect:non-scaling-stroke}
 .m-reg{fill:none;stroke:#b9c0d6;stroke-width:1;vector-effect:non-scaling-stroke}
-.m-paese{font:600 17px var(--font);fill:#9aa3b6;letter-spacing:.42em;text-transform:uppercase}
-.m-mare{font:italic 400 23px var(--font);fill:#8592aa}
-.m-scala rect{fill:#fff;stroke:var(--notte);stroke-width:.8;vector-effect:non-scaling-stroke}.m-scala rect.pieno{fill:var(--notte)}
-.m-scala text{font:400 18px var(--font);fill:var(--grigio)}
-.m-nord path{fill:var(--notte)}.m-nord text{font:600 20px var(--font);fill:var(--notte)}
-.m-cornice{fill:none;stroke:#dde1ec;stroke-width:1;vector-effect:non-scaling-stroke}
+.m-mare{font:italic 300 23px var(--font);fill:#8592aa}
+.m-mare.grande{font-size:32px;fill:var(--notte)}
+.m-mare .quante{font-style:normal;font-weight:600;font-size:18px}
 .m-porto{cursor:pointer}
-.m-porto circle{fill:var(--notte);stroke:#fff;stroke-width:2}
+.m-porto circle{fill:var(--mare);stroke:#fff;stroke-width:2}
 .m-porto text{font:600 19px var(--font);fill:var(--notte);paint-order:stroke;stroke:#fff;stroke-width:5px;stroke-linejoin:round}
 .m-porto:hover circle,.m-porto:focus-visible circle,.m-porto.on circle{fill:var(--rosso)}
 .m-porto.spento circle{fill:#c3cad6}
@@ -149,7 +148,13 @@ button.testo{background:none;border:0;color:var(--notte);text-decoration:underli
 .tag{display:inline-flex;align-items:center;font-size:13px;padding:2px 9px;border:1px solid var(--riga);border-radius:2px;white-space:nowrap}
 .vuoto{padding:40px 0;font-size:18px;text-align:center}
 @media(max-width:760px){
-  .eroe{grid-template-columns:minmax(0,1fr);padding-top:32px}
+  :root{--barra-h:64px}
+  .marchio{font-size:19px;gap:10px}.marchio svg{width:32px;height:23px}
+  .eroe{grid-template-columns:minmax(0,1fr);padding-top:calc(var(--barra-h) + 24px)}
+  .eroe::before{background:rgba(243,246,249,.5)}
+  .eroe-testo{padding-top:0}
+  .mappa{margin:8px -16px 0}
+  .mappa figcaption{margin:4px 16px 0;text-align:start}
   .r{grid-template-columns:64px minmax(0,1fr)}
   .tessera{width:64px}
   .r-tag{grid-column:2;justify-content:flex-start}
