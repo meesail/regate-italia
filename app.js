@@ -128,7 +128,13 @@
     p.n++; return m.set(r.luogo, p);
   }, new Map()).values()].filter(p => p.lon >= B.lon0).sort((a, b) => b.n - a.n);
   // etichetta verso il mare: a destra sull'Adriatico, a sinistra sul Tirreno; qualche porto vicino va spostato
-  const ETICHETTE = { "Caorle": [0, -20, "middle"], "Trieste": [16, 26, "start"] };
+  const ETICHETTE = {};
+  // alto Adriatico: porti troppo vicini, cerchio con il numero di eventi spostato e linea fino al porto (lon, lat, lato del nome)
+  const RICHIAMI = {
+    "Chioggia": [12.68, 45.02, "d"], "Venezia": [12.78, 45.38, "d"],
+    "Caorle": [12.5, 46.0, "s"], "Lignano Sabbiadoro": [12.95, 46.35, "s"],
+    "Monfalcone": [14.25, 46.6, "d"], "Duino": [14.25, 46.28, "d"], "Portopiccolo Sistiana": [14.25, 45.96, "d"], "Trieste": [14.25, 45.64, "d"],
+  };
   const svg = $("mappa");
   svg.setAttribute("viewBox", `0 0 ${M.w} ${M.h}`);
   const f1 = v => v.toFixed(1);
@@ -150,11 +156,19 @@
     M.mari.map(m => testo("m-mare", m, "middle", m.r)).join("") + scala + nord +
     `<rect class="m-cornice" x=".5" y=".5" width="${M.w - 1}" height="${M.h - 1}"/>` +
     porti.map(p => {
-      const r = 4 + Math.sqrt(p.n) * 3, x = px(p.lon), y = py(p.lat);
+      const x = px(p.lon), y = py(p.lat), q = RICHIAMI[p.luogo];
+      const intesta = `<g class="m-porto${q ? " richiamo" : ""}" tabindex="0" role="button" data-luogo="${esc(p.luogo)}" aria-label="${esc(p.luogo)}: ${p.n} ${p.n === 1 ? "evento" : "eventi"}"><title>${esc(p.luogo)}: ${p.n} ${p.n === 1 ? "evento" : "eventi"}</title>`;
+      if (q) {
+        const cx = px(q[0]), cy = py(q[1]), rc = 15, dx = q[2] === "d" ? rc + 7 : -(rc + 7);
+        return intesta + `<path class="filo" d="M${f1(x)},${f1(y)}L${f1(cx)},${f1(cy)}"/><circle class="punto" cx="${f1(x)}" cy="${f1(y)}" r="3.5"/>` +
+          `<circle cx="${f1(cx)}" cy="${f1(cy)}" r="${rc}"/><text class="num" x="${f1(cx)}" y="${f1(cy + 5.5)}" text-anchor="middle">${p.n}</text>` +
+          `<text x="${f1(cx + dx)}" y="${f1(cy + 6)}" text-anchor="${q[2] === "d" ? "start" : "end"}">${esc(p.luogo)}</text></g>`;
+      }
+      const r = 4 + Math.sqrt(p.n) * 3;
       const destra = p.mare === "Adriatico";
       const [dx, dy, an] = ETICHETTE[p.luogo] || [destra ? r + 7 : -(r + 8), 6, destra ? "start" : "end"];
       const lab = p.n >= 3 ? `<text x="${f1(x + dx)}" y="${f1(y + dy)}" text-anchor="${an}">${esc(p.luogo)} <tspan>${p.n}</tspan></text>` : "";
-      return `<g class="m-porto" tabindex="0" role="button" data-luogo="${esc(p.luogo)}" aria-label="${esc(p.luogo)}: ${p.n} ${p.n === 1 ? "evento" : "eventi"}"><title>${esc(p.luogo)}: ${p.n} ${p.n === 1 ? "evento" : "eventi"}</title><circle cx="${f1(x)}" cy="${f1(y)}" r="${f1(r)}"/>${lab}</g>`;
+      return intesta + `<circle cx="${f1(x)}" cy="${f1(y)}" r="${f1(r)}"/>${lab}</g>`;
     }).join(""));
   const marca = () => {
     const vivi = new Set(visibili.map(r => r.luogo));

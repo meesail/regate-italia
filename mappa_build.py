@@ -10,7 +10,7 @@ import json, sys
 from pathlib import Path
 from math import cos, radians
 from shapely.geometry import shape, box, Polygon, MultiPolygon, LineString, MultiLineString
-from shapely.ops import unary_union, transform
+from shapely.ops import unary_union, transform, linemerge
 
 QUI = Path(__file__).parent
 LON0, LON1, LAT0, LAT1 = 6.2, 19.4, 36.3, 47.1   # area disegnata
@@ -52,7 +52,7 @@ def d_linee(g, toll):
     linee = [g] if isinstance(g, LineString) else list(getattr(g, "geoms", []))
     out = []
     for l in linee:
-        if isinstance(l, LineString) and l.length > 2:
+        if isinstance(l, LineString) and l.length > 0.5:
             out.append("M" + "L".join(f"{x:.1f},{y:.1f}" for x, y in l.coords))
     return "".join(out)
 
@@ -101,7 +101,7 @@ def main(cartella):
     # un percorso per paese, cosi' il bordo disegna anche i confini di stato
     esteri = "".join(d_poligoni(g, 0.9, 4) for g in est)
     regioni = topojson_aree(json.loads((c / "limits_IT_regions.topo.json").read_text(encoding="utf-8")))
-    confini = unary_union([r.boundary for r in regioni]).intersection(italia.buffer(-0.03))
+    confini = linemerge(unary_union([r.boundary for r in regioni]).intersection(italia.buffer(-0.03)))
     dati = {
         "bordi": {"lon0": LON0, "lon1": LON1, "lat0": LAT0, "lat1": LAT1, "k": K, "cos": round(COS, 6)},
         "w": round(W, 1), "h": round(H, 1),
@@ -119,8 +119,7 @@ def main(cartella):
             {"nome": "Francia", "lon": 6.32, "lat": 44.55, "a": "start"},
             {"nome": "Svizzera", "lon": 8.3, "lat": 46.72, "a": "middle"},
             {"nome": "Austria", "lon": 13.2, "lat": 46.93, "a": "middle"},
-            {"nome": "Slovenia", "lon": 14.75, "lat": 46.2, "a": "middle"},
-            {"nome": "Croazia", "lon": 15.75, "lat": 45.55, "a": "middle"},
+            {"nome": "Croazia", "lon": 16.3, "lat": 45.3, "a": "middle"},
             {"nome": "Bosnia", "lon": 17.7, "lat": 44.3, "a": "middle"},
             {"nome": "Algeria", "lon": 7.3, "lat": 36.5, "a": "middle"},
             {"nome": "Tunisia", "lon": 9.55, "lat": 36.55, "a": "middle"},

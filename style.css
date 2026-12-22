@@ -59,7 +59,7 @@ button,input,select{font:inherit;font-size:16px}
 .m-grat{fill:none;stroke:#d9deea;stroke-width:.7;vector-effect:non-scaling-stroke}
 .m-est{fill:#fafbfd;stroke:#bfc6d4;stroke-width:.7;stroke-linejoin:round;vector-effect:non-scaling-stroke}
 .m-ita{fill:#fff;stroke:#61718c;stroke-width:.9;stroke-linejoin:round;vector-effect:non-scaling-stroke}
-.m-reg{fill:none;stroke:#d6dbe8;stroke-width:.8;vector-effect:non-scaling-stroke}
+.m-reg{fill:none;stroke:#b9c0d6;stroke-width:1;vector-effect:non-scaling-stroke}
 .m-paese{font:600 17px var(--font);fill:#9aa3b6;letter-spacing:.42em;text-transform:uppercase}
 .m-mare{font:italic 400 23px var(--font);fill:#8592aa}
 .m-scala rect{fill:#fff;stroke:var(--notte);stroke-width:.8;vector-effect:non-scaling-stroke}.m-scala rect.pieno{fill:var(--notte)}
@@ -74,6 +74,10 @@ button,input,select{font:inherit;font-size:16px}
 .m-porto.spento circle{fill:#c3cad6}
 .m-porto.spento text{fill:#aab2c1}
 .m-porto:focus{outline:none}
+.m-porto .filo{fill:none;stroke:#61718c;stroke-width:.9;vector-effect:non-scaling-stroke}
+.m-porto .punto{stroke-width:1.5}
+.m-porto text.num{font:600 16px var(--font);fill:#fff;stroke:none}
+.m-porto.spento .filo{stroke:#c3cad6}
 
 /* prossime regate, come la fila di notizie */
 .prossime{background:var(--fondo);padding:20px var(--largo) 8px}
