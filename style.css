@@ -35,8 +35,8 @@ button,input,select{font:inherit;font-size:16px}
 /* barra: fascia chiara e semitrasparente appoggiata sull'eroe (modello 151miglia.it) */
 .barra{position:absolute;inset:0 0 auto;z-index:5;height:var(--barra-h);display:flex;align-items:center;gap:24px;padding:0 var(--largo);
   background:rgba(255,255,255,.72);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-bottom:1px solid rgba(19,48,74,.08);color:var(--notte)}
-.marchio{display:flex;align-items:center;gap:14px;text-decoration:none;font-weight:600;font-size:22px;line-height:1;white-space:nowrap;letter-spacing:.01em}
-.marchio svg{width:40px;height:29px;flex:none}
+.marchio{display:flex;align-items:center;gap:18px;text-decoration:none;font-weight:600;font-size:30px;line-height:1;white-space:nowrap;letter-spacing:.01em}
+.marchio svg{width:56px;height:41px;flex:none}
 .barra nav{display:flex;gap:34px;margin-inline-start:auto}
 .barra nav a{text-decoration:none;padding:6px 0;font-size:14px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;white-space:nowrap;border-bottom:2px solid transparent}
 .barra nav a:hover{color:var(--rosso)}
@@ -159,7 +159,7 @@ button.testo{background:none;border:0;color:var(--notte);text-decoration:underli
 .vuoto{padding:40px 0;font-size:18px;text-align:center}
 @media(max-width:760px){
   :root{--barra-h:64px}
-  .marchio{font-size:19px;gap:10px}.marchio svg{width:32px;height:23px}
+  .marchio{font-size:22px;gap:12px}.marchio svg{width:40px;height:29px}
   .eroe{grid-template-columns:minmax(0,1fr);padding-top:calc(var(--barra-h) + 24px)}
   .eroe::before{background:rgba(243,246,249,.5)}
   .eroe-testo{padding-top:0}
