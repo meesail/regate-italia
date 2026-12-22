@@ -1,6 +1,6 @@
 // Segnale di avviso: calendario, filtri, mappa e scheda. Dati in regate.js (da build.py).
 {
-  const R = window.REGATE || [], META = window.REGATE_META || {}, M = window.MAPPA;
+  const R = window.REGATE || [], META = window.REGATE_META || {}, M = window.MAPPA, RIS = window.RISULTATI || {};
   const $ = id => document.getElementById(id);
   const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const MESI = ["gennaio","febbraio","marzo","aprile","maggio","giugno","luglio","agosto","settembre","ottobre","novembre","dicembre"];
@@ -23,6 +23,10 @@
     return `${x.getDate()} ${MESI[x.getMonth()]} - ${y.getDate()} ${MESI[y.getMonth()]}`;
   };
   const testoDate = arr => arr.map(intervallo).join("; ");
+  // edizione conclusa = l'ultima giornata e' gia' passata; risultati = il piu' recente raccolto in risultati.json
+  const finita = arr => arr.length > 0 && giorno(arr[arr.length - 1][1]) < oggi;
+  const risultato = r => (RIS[r.id] || []).slice().sort((a, b) => b.anno - a.anno)[0];
+  const barca = s => String(s || "").split(/[(:;]/)[0].trim();
   const breve = arr => {
     const x = giorno(arr[0][0]), y = giorno(arr[0][1]);
     const g = +x === +y ? `${x.getDate()}` : x.getMonth() === y.getMonth() ? `${x.getDate()}-${y.getDate()}` : `${x.getDate()}/${x.getMonth() + 1}-${y.getDate()}/${y.getMonth() + 1}`;
@@ -30,7 +34,7 @@
   };
 
   // ---- filtri
-  const stato = { q: "", tipi: new Set(), mare: "", regione: "", dist: "", conf: false, x2: false, luogo: "" };
+  const stato = { q: "", tipi: new Set(), mare: "", regione: "", dist: "", conf: false, x2: false, ris: false, luogo: "" };
   $("tipi").innerHTML = TIPI.map(t => {
     const n = R.filter(r => r.tipo === t.k).length;
     return `<label class="chip"><input type="checkbox" id="t-${t.k}" value="${t.k}"><span style="--c:${t.c}"><i></i>${esc(t.t)} (${n})</span></label>`;
@@ -46,6 +50,7 @@
     if (stato.luogo && r.luogo !== stato.luogo) return false;
     if (stato.conf && !r.confermata) return false;
     if (stato.x2 && !r.x2) return false;
+    if (stato.ris && !risultato(r)) return false;
     if (stato.dist) {
       if (r.mn == null) return false;
       if (stato.dist === "b" && r.mn >= 50) return false;
@@ -67,6 +72,7 @@
     stato.dist = $("dist").value;
     stato.conf = $("conf").checked;
     stato.x2 = $("x2").checked;
+    stato.ris = $("ris").checked;
     disegna();
     try { localStorage.setItem("regate-filtri", JSON.stringify({ ...stato, tipi: [...stato.tipi], q: "" })); } catch (e) {}
   };
@@ -75,6 +81,7 @@
   let visibili = [];
   const GIORNI = ["dom", "lun", "mar", "mer", "gio", "ven", "sab"];
   const tessera = r => {
+    if (r.confermata && finita(r.date)) return `<div class="tessera fatta"><small>2027</small><b>conclusa</b></div>`;
     if (!r.confermata) return `<div class="tessera attesa"><small>2027</small><b>da conf.</b></div>`;
     const x = giorno(r.date[0][0]), y = giorno(r.date[0][1]);
     const stesso = x.getMonth() === y.getMonth();
@@ -86,24 +93,28 @@
     const quando = r.confermata
       ? (r.date.length > 1 ? `${r.date.length} giornate: ${testoDate(r.date)}` : "")
       : (r.date2026.length ? `Nel 2026: ${testoDate(r.date2026)}` : "");
+    const ris = risultato(r);
+    const vince = ris && (barca(ris.compensato) || barca(ris.reale));
+    const linea = ris ? `<span class="r-ris">Edizione ${ris.anno} conclusa: vince <b>${esc(vince)}</b>${ris.reale && barca(ris.reale) !== vince ? `, primo al traguardo <b>${esc(barca(ris.reale))}</b>` : ""}</span>` : "";
     const tags = [
+      ris ? `<span class="tag ris">Risultati ${ris.anno}</span>` : "",
       r.distanza ? `<span class="tag">${esc(r.distanza)}</span>` : "",
       r.x2 ? `<span class="tag">X2</span>` : "",
     ].join("");
-    return `<li class="r" data-id="${esc(r.id)}">
+    return `<li class="r${r.confermata && finita(r.date) ? " fatta" : ""}${ris ? " con-ris" : ""}" data-id="${esc(r.id)}">
       ${tessera(r)}
       <div><span class="r-cat" style="--c:${t.c}"><i></i>${esc(t.t)}</span>
         <button type="button" class="r-nome" data-id="${esc(r.id)}">${esc(r.nome)}</button>
-        <span class="r-luogo"><em>${esc(r.luogo)}</em>, ${esc(r.regione)}, ${esc(r.mare)}${quando ? `. ${esc(quando)}` : ""}</span></div>
+        <span class="r-luogo"><em>${esc(r.luogo)}</em>, ${esc(r.regione)}, ${esc(r.mare)}${quando ? `. ${esc(quando)}` : ""}</span>${linea}</div>
       <div class="r-tag">${tags}</div></li>`;
   };
 
   const disegna = () => {
     visibili = R.filter(passa);
-    const nConf = visibili.filter(r => r.confermata).length;
-    $("conta").textContent = visibili.length === R.length
+    const nConf = visibili.filter(r => r.confermata).length, nRis = visibili.filter(risultato).length;
+    $("conta").textContent = (visibili.length === R.length
       ? `Tutti i ${R.length} eventi, ${nConf} con data confermata`
-      : `${visibili.length} eventi su ${R.length}, ${nConf} con data confermata`;
+      : `${visibili.length} eventi su ${R.length}, ${nConf} con data confermata`) + (nRis ? `, ${nRis} con i risultati` : "");
     const la = $("luogo-attivo");
     la.hidden = !stato.luogo;
     if (stato.luogo) la.innerHTML = `Solo da ${esc(stato.luogo)} <button type="button" class="testo" id="via-luogo">Mostra tutti i porti</button>`;
@@ -245,8 +256,13 @@
       r.confermata ? `<a class="bottone" href="data:text/calendar;charset=utf-8,${encodeURIComponent(ics(r))}" download="${esc(r.id)}.ics">Scarica .ics</a>` : "",
       `<button type="button" class="bottone" id="copia">Copia il link</button>`,
     ].join("");
-    $("sk").innerHTML = `<div class="sk-testa"><h2 id="sk-nome">${esc(r.nome)}</h2><p>${r.confermata ? esc(testoDate(r.date)) + " 2027" : "Data 2027 da confermare"}</p></div>
-      <div class="sk-corpo"><dl>${dl}</dl><div class="azioni">${az}</div>
+    const ris = risultato(r);
+    const blocco = ris ? `<section class="sk-ris"><h3>Edizione ${ris.anno} conclusa: i risultati</h3><dl>${[
+        ["Vincitore in tempo compensato", ris.compensato], ["Primo al traguardo", ris.reale]].filter(([, v]) => v).map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join("")}</dl>
+        <a class="bottone" href="${esc(ris.link)}" target="_blank" rel="noopener">Classifica e resoconto (${esc(ris.fonte)})</a></section>`
+      : finita(r.date2026) ? `<p class="sk-nonris">Edizione 2026 conclusa. I risultati non sono ancora in archivio: li trovi sul sito ufficiale.</p>` : "";
+    $("sk").innerHTML = `<div class="sk-testa"><h2 id="sk-nome">${esc(r.nome)}</h2><p>${r.confermata ? esc(testoDate(r.date)) + " 2027" + (finita(r.date) ? ", conclusa" : "") : "Data 2027 da confermare"}</p></div>
+      <div class="sk-corpo">${blocco}<dl>${dl}</dl><div class="azioni">${az}</div>
       <p class="avviso">${r.confermata ? "Data presa dal sito ufficiale. Il bando della regata resta il riferimento." : "Appena il circolo pubblica le date 2027 le aggiungiamo qui."}</p></div>`;
     $("copia").addEventListener("click", async e => {
       const url = location.href.split("#")[0] + "#r-" + r.id;
@@ -274,6 +290,7 @@
     $("filtri").reset(); $("q").value = ""; stato.luogo = ""; leggi();
   };
   $("azzera").addEventListener("click", azzera);
+  $("vai-ris").addEventListener("click", () => { $("ris").checked = true; leggi(); });
   $("luogo-attivo").addEventListener("click", e => { if (e.target.id === "via-luogo") { stato.luogo = ""; disegna(); } });
   for (const [f, out, msg] of [["f-segnala", "s-esito", "Versione di prova: la regata non è stata inviata. Nel sito vero arriverà alla redazione."], ["f-news", "n-esito", "Versione di prova: l'iscrizione non è stata registrata."]]) {
     $(f).addEventListener("submit", e => { e.preventDefault(); $(out).textContent = msg; });
@@ -282,6 +299,7 @@
   // ---- intestazione
   $("n-tot").textContent = R.length;
   $("n-conf").textContent = R.filter(r => r.confermata).length;
+  $("n-ris").textContent = R.filter(risultato).length;
   if (META.controllo) $("controllo").textContent = META.controllo;
   const prossime = R.filter(r => r.confermata).flatMap(r => r.date.slice(0, 1).map(d => ({ r, d })))
     .filter(x => giorno(x.d[1]) >= oggi).sort((a, b) => giorno(a.d[0]) - giorno(b.d[0])).slice(0, 5);
@@ -331,7 +349,7 @@
       (s.tipi || []).forEach(k => { const el = $("t-" + k); if (el) el.checked = true; });
       const m = document.querySelector(`input[name="mare"][value="${CSS.escape(s.mare || "")}"]`); if (m) m.checked = true;
       if (regioni.includes(s.regione)) $("regione").value = s.regione;
-      $("dist").value = s.dist || ""; $("conf").checked = !!s.conf; $("x2").checked = !!s.x2;
+      $("dist").value = s.dist || ""; $("conf").checked = !!s.conf; $("x2").checked = !!s.x2; $("ris").checked = !!s.ris;
     }
   } catch (e) {}
   leggi();
@@ -339,6 +357,6 @@
 
   addEventListener("claude:export", e => e.detail.setRows("#lista", visibili.map(r => ({
     Regata: r.nome, "Date 2027": r.confermata ? testoDate(r.date) : "da confermare", "Edizione 2026": testoDate(r.date2026),
-    Porto: r.luogo, Regione: r.regione, Mare: r.mare, Tipo: tipoDi(r.tipo).t, Distanza: r.distanza, X2: r.x2 ? "sì" : "", "Sito ufficiale": r.url,
+    Porto: r.luogo, Regione: r.regione, Mare: r.mare, Tipo: tipoDi(r.tipo).t, Distanza: r.distanza, X2: r.x2 ? "sì" : "", "Vincitore ultima edizione": risultato(r) ? barca(risultato(r).compensato) || barca(risultato(r).reale) : "", "Sito ufficiale": r.url,
   }))));
 }

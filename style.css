@@ -47,7 +47,8 @@ button,input,select{font:inherit;font-size:16px}
 .cifre{display:flex;flex-wrap:wrap;gap:12px 40px;margin:0 0 28px}
 .cifre p{margin:0;max-width:15ch;font-size:16px;line-height:1.3}
 .cifre b{display:block;font-size:52px;line-height:1;font-weight:700;color:var(--notte);margin-bottom:4px}
-.cifre p+p b{color:var(--rosso)}
+.cifre p:nth-child(2) b{color:var(--rosso)}
+.cifre a{color:inherit;text-decoration:none}.cifre a b{color:var(--notte);text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:6px}.cifre a:hover b{color:var(--rosso)}
 .cerca span{display:block;font-size:15px;margin-bottom:4px}
 .cerca input{width:100%;max-width:460px;min-height:48px;border:0;border-bottom:1px solid var(--notte);background:transparent;color:var(--notte);padding:8px 0;font-size:18px}
 .cerca input::placeholder{color:#8a96a3}
@@ -128,6 +129,10 @@ button.testo{background:none;border:0;color:var(--notte);text-decoration:underli
 .tessera b.lungo{font-size:19px}
 .tessera.attesa{background:none;color:var(--grigio);border:1px dashed #a9adb3}
 .tessera.attesa b{font-size:15px;font-weight:600}
+.tessera.fatta{background:#9aa7b5}.tessera.fatta b{font-size:14px;font-weight:600}
+.r-ris{display:block;font-size:15px;color:var(--testo);margin-top:3px}.r-ris b{font-weight:600;color:var(--notte)}
+.r.con-ris{box-shadow:inset 3px 0 0 var(--rosso)}
+.tag.ris{border-color:var(--rosso);color:var(--rosso);font-weight:600}
 .r-cat{display:block;font-size:14px;color:var(--rosso);margin-bottom:2px}
 .r-cat i{display:inline-block;width:9px;height:9px;background:var(--c);margin-inline-end:6px}
 .r-nome{font-weight:600;font-size:19px;line-height:1.25;background:none;border:0;padding:0;color:var(--notte);text-align:start;cursor:pointer}
@@ -183,4 +188,8 @@ dialog::backdrop{background:rgba(19,48,74,.6)}
 .azioni{display:flex;flex-wrap:wrap;gap:10px}
 .azioni .bottone.primo{background:var(--notte);color:#fff;border-color:var(--notte)}
 .avviso{font-size:15px;color:var(--grigio);margin:14px 0 0}
+.sk-ris{border-left:3px solid var(--rosso);background:var(--carta);padding:14px 16px 16px;margin:0 0 20px}
+.sk-ris h3{margin:0 0 10px;font-size:18px;font-weight:600;color:var(--notte)}
+.sk-ris dl{margin:0 0 12px}
+.sk-nonris{border-left:3px solid #9aa7b5;padding:8px 14px;margin:0 0 20px;font-size:15px;color:var(--grigio)}
 @media(prefers-reduced-motion:no-preference){.r,.chip span,.bottone{transition:background .15s,color .15s}}

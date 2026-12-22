@@ -1,0 +1,221 @@
+{
+ "_nota": "Risultati delle edizioni concluse. reale = primo al traguardo (tempo reale), compensato = vincitore in tempo compensato. Aggiungi un oggetto per ogni anno; poi python risultati_build.py.",
+ "regate": {
+  "pasquavela": [
+   {
+    "anno": 2026,
+    "reale": "",
+    "compensato": "Tevere Remo Mon Ile (Artusi, Catalano): primo IRC e ORC A",
+    "link": "https://www.solovela.net/notizie/3/pasquavela-2026-argentario-regate-vela-altura-vento-condizioni-risultati/1354634/",
+    "fonte": "solovela.net"
+   }
+  ],
+  "la-ottanta": [
+   {
+    "anno": 2026,
+    "reale": "Forever K (Xtutti), Hauraki (X2)",
+    "compensato": "Demon-X (Borgatello, Lombardo): overall ORC X2",
+    "link": "https://www.saily.it/2026/04/13/la-ottanta-del-circolo-nautico-santa-margherita-regala-emozioni-ecco-tutti-i-vincitori-e-perche/",
+    "fonte": "saily.it"
+   }
+  ],
+  "roma-riva-per-tutti": [
+   {
+    "anno": 2026,
+    "reale": "Viva Malta (Cookson 50)",
+    "compensato": "Viva Malta: overall IRC e ORC",
+    "link": "https://maltasport.mt/sailing/clean-sweep-for-viva-malta-at-roma-per/",
+    "fonte": "maltasport.mt"
+   }
+  ],
+  "est-105": [
+   {
+    "anno": 2026,
+    "reale": "Nyo (SIG 45, Giuseppe Divella)",
+    "compensato": "",
+    "link": "https://www.saily.it/2026/04/23/larrivo-della-est-105-a-dubrovnik-line-honours-al-catamarano-nyo-primo-monoscafo-verve-camer/",
+    "fonte": "saily.it"
+   }
+  ],
+  "la-lunga-bolina": [
+   {
+    "anno": 2026,
+    "reale": "Carbonita (Neo 570, Emmanouil Kondylis)",
+    "compensato": "Chestress (J109, Leonardo Petti): overall ORC e IRC",
+    "link": "https://www.saily.it/2026/04/27/la-lunga-bolina-trofeo-banca-patrimoni-sella-c-2026-unedizione-da-ricordare-tutti-i-vincitori/",
+    "fonte": "saily.it"
+   }
+  ],
+  "regata-accademia-navale-ran-630": [
+   {
+    "anno": 2026,
+    "reale": "Lucifero (Farr 52, Lombardi, Cardini)",
+    "compensato": "Atena (Este 39, Mattia Maviglia): primo IRC e ORC",
+    "link": "https://www.saily.it/2026/05/06/atena-vince-la-nona-edizione-della-ran-630-e-si-aggiudica-il-trofeo-accademia-navale/",
+    "fonte": "saily.it"
+   }
+  ],
+  "rotta-dei-florio": [
+   {
+    "anno": 2026,
+    "reale": "",
+    "compensato": "Corsair (Renato Irrera): Trofeo La Rotta dei Florio",
+    "link": "https://livesicilia.it/trofeo-la-rotta-dei-florio-trionfano-corsair-e-sagola/",
+    "fonte": "livesicilia.it"
+   }
+  ],
+  "scheria-cup": [
+   {
+    "anno": 2026,
+    "reale": "",
+    "compensato": "Gaia (team K8) in ORC; Sferika (Rosaria Lazzaro) in Gran Crociera",
+    "link": "https://www.ilgolfo24.it/vela-legalita-e-mare-alla-scheriacup-2026-124-barche-fanno-rotta-sulleducazione/",
+    "fonte": "ilgolfo24.it"
+   }
+  ],
+  "la-duecento": [
+   {
+    "anno": 2026,
+    "reale": "Forever K (Claudio Bernoni)",
+    "compensato": "Ginevra (Farr 40, Francesco Rigon) in XTutti; Mr Hyde (Rusticali, Rossi) in X2",
+    "link": "https://www.saily.it/2026/05/02/la-duecento-74-barche-bella-partenza-i-passaggi-a-sansego-per-meta-regata-gli-arrivi-nella-serata/",
+    "fonte": "saily.it"
+   }
+  ],
+  "trofeo-reali-presidi-di-spagna": [
+   {
+    "anno": 2026,
+    "reale": "",
+    "compensato": "Razza Clandestina (First 40) in IRC; Excalibur (Fabrizio Gagliardi) in ORC",
+    "link": "https://www.cvtalamone.it/cvt/3-trofeo-armatore-costa-dargento-18-trofeo-reali-presidi-di-spagna/",
+    "fonte": "cvtalamone.it"
+   }
+  ],
+  "regata-dei-tre-golfi": [
+   {
+    "anno": 2026,
+    "reale": "Summer Storm (TP52, Andrew Berdon) flotta ORC; Galateia (Wally 100) Maxi",
+    "compensato": "Summer Storm: overall ORC; Galateia: overall Maxi",
+    "link": "https://tregolfisailingweek.com/en/2026",
+    "fonte": "tregolfisailingweek.com"
+   }
+  ],
+  "151-miglia-cetilar": [
+   {
+    "anno": 2026,
+    "reale": "Arca SGR (Maxi 100, Furio Benussi)",
+    "compensato": "Varuna (Cookson 50, Dario Levi): overall ORC",
+    "link": "https://151miglia.it/151-miglia-2026-i-vincitori/",
+    "fonte": "151miglia.it"
+   }
+  ],
+  "la-cinquecento": [
+   {
+    "anno": 2026,
+    "reale": "Trial, no error!!! (trimarano Corsair 31C, Jan Van Dyk) in Xtutti; Colombre (JPK 10.80) in X2",
+    "compensato": "Oxygen (X-35, Andrea Gozo) in Xtutti; Tokio (J99, Minozzi, Scarpa) in X2",
+    "link": "https://www.saily.it/2026/06/07/conclusa-a-caorle-la-cinquecento-trofeo-imilani-del-circolo-nautico-santa-margherita-tutti-i-vincitori-di-classe/",
+    "fonte": "saily.it"
+   }
+  ],
+  "transadriatica": [
+   {
+    "anno": 2026,
+    "reale": "Seven J Seven (Dario Perini), primo all'arrivo a Novigrad",
+    "compensato": "Ozons (Philippe Ferrete): primo classe Libera, Trofeo Livio De Marchi",
+    "link": "https://www.saily.it/2026/06/09/venezia-novigrad-la-41a-transadriatica-dominata-da-seven-j-seven-e-ozons/",
+    "fonte": "saily.it"
+   }
+  ],
+  "brindisi-corfu": [
+   {
+    "anno": 2026,
+    "reale": "Prosecco DOC Shockwave (Maxi 90, Claudio Demartis), record 6h23'57\"",
+    "compensato": "Anywave (Frers 64, Alberto Leghissa)",
+    "link": "https://www.brindisi-corfu.com/wp-content/uploads/2026/06/Race-Results-overall.pdf",
+    "fonte": "brindisi-corfu.com"
+   }
+  ],
+  "loro-piana-giraglia": [
+   {
+    "anno": 2026,
+    "reale": "Arca SGR (Furio Benussi)",
+    "compensato": "Arkas Blue Moon (TP52, Bernard Arkas): overall IRC",
+    "link": "https://www.sail-world.com/news/297276/The-dragons-passage-to-Loro-Piana-Giraglia-glory",
+    "fonte": "sail-world.com"
+   }
+  ],
+  "regata-della-galiola": [
+   {
+    "anno": 2026,
+    "reale": "Grey Goose (Arya 415), primo equipaggio completo",
+    "compensato": "Amabell (Millenium 40, Lara Piva) in X2 Mixed",
+    "link": "https://www.pressmare.it/it/circoli-nautici/circolo-velico-ravennate/2026-06-24/amabell-vince-la-galiola-2026-90949",
+    "fonte": "pressmare.it"
+   }
+  ],
+  "brindisi-valona": [
+   {
+    "anno": 2026,
+    "reale": "Nyo (catamarano, C.V. Bisceglie)",
+    "compensato": "Freedom (Saverio Ricco, LNI Brindisi): Trofeo Mirko Gallone",
+    "link": "https://www.brindisireport.it/video/xv-brindisi-valona-incorona-freedom-grande-festa-a-orikum.html",
+    "fonte": "brindisireport.it"
+   }
+  ],
+  "civitanova-sebenico": [
+   {
+    "anno": 2026,
+    "reale": "Xio (TP52, Marco Serafini)",
+    "compensato": "Altair IV (Sandro Paniccia): overall ORC",
+    "link": "https://www.clubvelaportocivitanova.com/2026/07/xxv-civitanova-sebenico-nel-segno-di-xio-e-altair-iv/",
+    "fonte": "clubvelaportocivitanova.com"
+   }
+  ],
+  "siracusa-malta": [
+   {
+    "anno": 2026,
+    "reale": "",
+    "compensato": "Jabatus (Sean Borg, RMYC): Trofeo Challenge (albo d'oro)",
+    "link": "https://www.regatasiracusamalta.it/albo-doro/",
+    "fonte": "regatasiracusamalta.it"
+   }
+  ],
+  "regata-dei-cinque-fari": [
+   {
+    "anno": 2026,
+    "reale": "Anemos II (Marco Bono)",
+    "compensato": "Melagodo (First 34.7, Luca De Luca): overall",
+    "link": "https://www.saily.it/2026/07/13/a-sagola-spartivento-la-regata-dei-cinque-fari-line-honours-per-anemos-ii-con-pelaschier-e-chieffi/",
+    "fonte": "saily.it"
+   }
+  ],
+  "palermo-montecarlo": [
+   {
+    "anno": 2026,
+    "reale": "Black Jack 100 (Tristan Le Brun), 47h26'44\"",
+    "compensato": "Arkas Blue Moon (TP52, Bernard Arkas): overall ORC e IRC",
+    "link": "https://www.palermo-montecarlo.it/news/il-gran-finale-della-palermo-montecarlo-2026-tutti-i-podi-i-trofei-e-la-festa-della-premiazione-edizione-da-ricordare/",
+    "fonte": "palermo-montecarlo.it"
+   }
+  ],
+  "rigasa": [
+   {
+    "anno": 2026,
+    "reale": "QQ7 (Farr 53, Salvatore Costanzo)",
+    "compensato": "QQ7: overall ORC; Mr Hyde (Marco Rusticali) in X2",
+    "link": "https://www.riminitoday.it/sport/altro/rigasa-2026-qq7-vince-regata-altura.html",
+    "fonte": "riminitoday.it"
+   }
+  ],
+  "la-cinquanta": [
+   {
+    "anno": 2026,
+    "reale": "Mecube (Farr 400, Stefano Novello) in XTutti; Hauraki (Trevisan) in X2",
+    "compensato": "Oxygen (X-35, Andrea Gozo) in XTutti; Baby Cartouche (IMX-38, Bezzi, Blosi) in X2",
+    "link": "https://www.saily.it/2026/11/01/come-e-andata-la-cinquanta-lultima-della-stagione-offshore-2026-del-circolo-nautico-santa-margherita-a-caorle/",
+    "fonte": "saily.it"
+   }
+  ]
+ }
+}

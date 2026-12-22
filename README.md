@@ -10,3 +10,8 @@ I file del foglio stanno in `data/`, che resta fuori dal repository perché cont
 Il sito pubblica solo i campi pubblici: nome, porto, mare, tipo, distanza, date e sito ufficiale.
 
 Indirizzo: https://regate.michelelonghi.it (GitHub Pages, file `CNAME`).
+
+## Risultati delle edizioni concluse
+- Sorgente: `risultati.json` (dati pubblici, uno per regata e per anno: primo al traguardo, vincitore in compensato, link alla fonte).
+- Dopo una modifica: `python risultati_build.py` (controlla che gli id esistano in `regate.js`) e alza il `?v=N` in index.html.
+- Una regata 2027 si segna da sola come "conclusa" quando la sua ultima giornata è passata.
