@@ -6,10 +6,9 @@
 <title>Segnale di avviso</title>
 <meta name="claude:search" content="Segnale di avviso: prototipo di sito pubblico con il calendario delle regate d'altura e delle veleggiate in Italia per la stagione 2027. Si cerca e si filtra per mare, regione, tipo e distanza, si vede ogni regata su una cartina dell'Italia in stile piatto e chiaro e si apre la scheda con date, sito ufficiale e link per il calendario. Stile da sito di club: blu notte, bianco, date in rosso, batimetriche sullo sfondo.">
 <meta name="description" content="Il calendario delle regate e veleggiate in Italia: date 2027, località, distanze e siti ufficiali dei circoli.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Titillium+Web:ital,wght@0,300;0,400;0,600;0,700;1,300;1,400&display=swap">
-<link rel="stylesheet" href="style.css?v=18">
+<link rel="preload" href="fonts/titillium-400-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="fonts.css?v=20">
+<link rel="stylesheet" href="style.css?v=20">
 </head>
 <body>
 <header class="barra">
@@ -19,6 +18,7 @@
   </a>
   <nav class="scroll" aria-label="Sezioni">
     <a href="#calendario" class="attiva">Calendario</a>
+    <a href="#barche">Cerca una barca</a>
     <a href="#segnala">Segnala una regata</a>
     <a href="#newsletter">Newsletter</a>
   </nav>
@@ -90,6 +90,30 @@
   <div id="lista" class="lista"></div>
 </section>
 
+<section id="barche" class="barche" aria-labelledby="ba-t">
+  <div class="testata" data-filigrana="2026">
+    <h2 id="ba-t">Cerca una barca</h2>
+    <p>Le classifiche 2026 pubblicate su racingrulesofsailing.org, per ora 8 regate di prova. Scrivi il nome della barca o il numero velico.</p>
+  </div>
+  <div class="cerca">
+    <label class="campo" for="cerca-barca"><span>Barca o numero velico</span></label>
+    <input id="cerca-barca" type="search" autocomplete="off" spellcheck="false" placeholder="Per esempio Ciao Pais o ITA 909">
+    <p class="suggerite" id="suggerite"></p>
+  </div>
+  <div id="esiti-barca" class="esiti" aria-live="polite"></div>
+
+  <div class="classifica">
+    <h3>Classifica di prova 2026</h3>
+    <p>Ogni regata dà fino a 100 punti, moltiplicati per il peso della regata: il primo prende tutto, l'ultimo pochi punti, chi non parte o non finisce zero. Si sommano i punti di tutte le regate. Non è una classifica ufficiale.</p>
+    <div class="segmenti" role="radiogroup" aria-label="Classifica">
+      <label><input type="radio" name="cl" value="altura" checked><span>Altura</span></label>
+      <label><input type="radio" name="cl" value="epoca"><span>Vele d'epoca e classiche</span></label>
+    </div>
+    <ol id="cl-lista" class="cl-lista"></ol>
+    <button type="button" id="cl-tutte" class="testo">Mostra tutte</button>
+  </div>
+</section>
+
 <section id="segnala" class="banda batimetria chiara" aria-labelledby="seg-t">
   <div class="testata" data-filigrana="CIRCOLI">
     <h2 id="seg-t">Organizzi una regata?</h2>
@@ -102,6 +126,7 @@
     <label><span>Date 2027</span><input id="s-date" placeholder="Es. 27-29 marzo"></label>
     <label><span>Sito o bando</span><input id="s-sito" type="url" placeholder="https://"></label>
     <label><span>Email per risponderti*</span><input id="s-email" type="email" required></label>
+    <p class="nota-privacy">Usiamo la tua email solo per risponderti sulla regata. <a href="privacy.html#moduli">Come trattiamo i dati</a></p>
     <div class="invio"><button type="submit" class="bottone">Invia la regata</button></div>
     <p class="esito" id="s-esito" role="status"></p>
   </form>
@@ -111,6 +136,7 @@
   <form id="f-news" class="modulo">
     <label><span>Nome*</span><input id="n-nome" required autocomplete="given-name"></label>
     <label><span>Email*</span><input id="n-email" type="email" required autocomplete="email"></label>
+    <label class="spunta consenso"><input type="checkbox" id="n-consenso" required><span>Voglio ricevere la newsletter. Posso cancellarmi quando voglio con il link in fondo a ogni email. <a href="privacy.html#moduli">Come trattiamo i dati</a></span></label>
     <div class="invio"><button type="submit" class="bottone">Iscriviti</button></div>
     <p class="esito" id="n-esito" role="status"></p>
   </form>
@@ -126,6 +152,7 @@
   <p>Il calendario delle regate e veleggiate in Italia.</p>
   <p>Le date vengono dai siti ufficiali dei circoli e dai calendari FIV e UVAI, ultimo controllo il <span id="controllo">22/12/2026</span>. Prima di partire controlla sempre il bando della regata.</p>
   <p>Quando una data 2027 non è ancora uscita la regata resta "da confermare": il periodo dell'edizione 2026 è solo un riferimento.</p>
+  <p class="piede-link"><a href="privacy.html">Privacy e cookie</a>. Questo sito non usa cookie e non traccia le visite.</p>
   <p>Versione di prova. I moduli non inviano ancora nulla. Mappa indicativa, non per la navigazione: coste e confini di Stato da Natural Earth, confini regionali da openpolis su dati ISTAT (CC BY 4.0).</p>
 </footer>
 
@@ -134,10 +161,12 @@
   <div id="sk"></div>
 </dialog>
 
-<script src="mappa.js?v=18"></script>
-<script src="regate.js?v=18"></script>
-<script src="risultati.js?v=18"></script>
-<script src="app.js?v=18"></script>
+<script src="mappa.js?v=20"></script>
+<script src="regate.js?v=20"></script>
+<script src="risultati.js?v=20"></script>
+<script src="app.js?v=20"></script>
+<script src="classifiche.js?v=20"></script>
+<script src="barche.js?v=20"></script>
 <script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
 </body>
 </html>

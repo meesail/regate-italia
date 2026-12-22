@@ -168,6 +168,58 @@ button.testo{background:none;border:0;color:var(--notte);text-decoration:underli
 .bottone:hover{background:var(--notte);color:#fff;border-color:var(--notte)}
 
 /* bande finali */
+/* cerca una barca e classifica di prova */
+.barche{background:var(--fondo-2);padding:0 var(--largo) 64px}
+.cerca{max-width:640px;margin:8px auto 0}
+.cerca .campo span{font-size:15px}
+#cerca-barca{width:100%;min-height:56px;border:0;border-bottom:2px solid var(--notte);background:transparent;padding:4px 0;font:inherit;font-size:26px;color:var(--notte)}
+#cerca-barca:focus{outline:none;border-bottom-color:var(--mare)}
+#cerca-barca::placeholder{color:var(--grigio);font-size:20px}
+.suggerite{margin:10px 0 0;font-size:15px}
+.suggerite button.testo{font-size:15px;min-height:32px}
+.esiti{max-width:960px;margin:28px auto 0}
+.esiti .conta{font-size:15px;color:var(--grigio);margin:0 0 8px}
+.barca{border-top:2px solid var(--notte);padding:16px 0 8px;margin-bottom:22px}
+.barca header{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 16px}
+.barca h4{margin:0;font-size:26px;font-weight:700;color:var(--notte);line-height:1.1}
+.barca header p{margin:0;font-size:15px;color:var(--grigio)}
+.barca ul{list-style:none;margin:10px 0 0;padding:0}
+.barca li{display:grid;grid-template-columns:110px minmax(0,1fr) 120px auto;gap:4px 18px;align-items:baseline;padding:10px 0;border-bottom:1px solid var(--riga)}
+.barca time{color:var(--rosso);font-weight:600;font-size:15px}
+.barca .reg{color:var(--notte);font-weight:600}
+.barca .reg small{display:block;font-weight:400;color:var(--testo);font-size:14px}
+.barca b{font-weight:700;color:var(--notte);font-variant-numeric:tabular-nums}
+.barca b.primo{color:var(--rosso)}
+.barca b.fuori{font-weight:400;color:var(--grigio)}
+.barca li a{font-size:14px;color:var(--mare)}
+.classifica{max-width:960px;margin:48px auto 0}
+.classifica h3{font-size:clamp(28px,3vw,36px);font-weight:700}
+.classifica>p{max-width:70ch;margin:10px 0 18px}
+.cl-lista{list-style:none;margin:16px 0 4px;padding:0;counter-reset:none}
+.cl-lista li{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:16px;align-items:center;padding:8px 0;border-bottom:1px solid var(--riga)}
+.cl-lista .pos{font-size:28px;font-weight:300;color:var(--rosso);font-variant-numeric:tabular-nums;text-align:end}
+.cl-lista .nome button.testo{font-size:19px;font-weight:600;text-decoration:none;padding:0;min-height:32px;text-align:start}
+.cl-lista .nome button.testo:hover{text-decoration:underline}
+.cl-lista .nome small{display:block;font-size:14px;color:var(--grigio)}
+.cl-lista .punti{font-size:24px;font-weight:600;color:var(--notte);font-variant-numeric:tabular-nums}
+.cl-lista .punti small{font-size:14px;font-weight:400;color:var(--grigio)}
+@media (max-width:760px){
+  .barca li{grid-template-columns:minmax(0,1fr) auto}
+  .barca time{grid-column:1/-1}
+  .barca li a{grid-column:1/-1}
+  #cerca-barca{font-size:21px}
+}
+/* pagina di testo (privacy) */
+.barra.fissa{position:sticky;top:0}
+.informativa{max-width:72ch;margin:0 auto;padding:48px var(--largo) 64px;box-sizing:content-box}
+.informativa h1{font-size:clamp(36px,4.6vw,52px);font-weight:700}
+.informativa .aggiornata{color:var(--grigio);font-size:15px;margin:8px 0 32px}
+.informativa h2{font-size:24px;font-weight:600;margin:36px 0 10px}
+.informativa p,.informativa li{font-size:17px;line-height:1.6;text-wrap:pretty}
+.informativa ul{padding-left:1.2em}
+.informativa li{margin-bottom:6px}
+.informativa a{color:var(--mare)}
+.informativa .torna{margin-top:40px}
 .banda{padding:0 var(--largo) 56px}
 .banda .testata{padding-top:56px}
 .modulo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 32px;max-width:860px;margin:0 auto}
@@ -186,6 +238,13 @@ button.testo{background:none;border:0;color:var(--notte);text-decoration:underli
 
 .piede{padding:40px var(--largo) 48px;font-size:15px;color:#d5dee7}
 .piede p{max-width:80ch;margin:0 0 8px}
+.piede a{color:#fff}
+.piede-link a{font-weight:600}
+.nota-privacy{grid-column:1/-1;margin:0;font-size:14px;color:var(--grigio);text-align:center}
+.nota-privacy a,.consenso a{color:var(--mare)}
+.consenso{grid-column:1/-1;font-size:14px;line-height:1.45;align-items:flex-start;min-height:0}
+.modulo .consenso input{width:18px;height:18px;min-height:0;flex:none;margin:2px 0 0;padding:0}
+.modulo .consenso span{display:inline;font-size:14px}
 .piede-marchio{font-size:22px;font-weight:600;color:#fff}
 
 /* scheda */
