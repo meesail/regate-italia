@@ -44,3 +44,9 @@ Corsivo 300 per i nomi dei mari sulla mappa.
 - Per il doppio si scrive "double handed" (sigla X2), non "in doppio".
 - Per il primo al traguardo in tempo reale si scrive "line honours".
 - Il vincitore in tempo compensato resta "vincitore in tempo compensato" (oppure "overall").
+
+## Bandiera dell'eroe
+- Il sottofondo dell'eroe è la bandiera P del marchio (blu `#0e60c6`, variabile `--bandiera`), in filigrana al 32%.
+- Il quadrato bianco della P racchiude sempre il blocco del titolo: app.js lo calcola dalla posizione del testo e lo ricalcola quando cambia la larghezza.
+- Sventola circa 3,5 secondi all'apertura e poi resta ferma. Con "riduci movimento" è ferma da subito.
+- Il blu della bandiera non si usa altrove: resta l'unico colore pieno della pagina.
