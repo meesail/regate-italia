@@ -1,14 +1,15 @@
 """Genera regate.js (dati pubblici del sito) dal foglio "Calendario regate".
 
 Ingresso (in data/):
-  foglio-valori.json  risultato di get_values  calendario!A1:L102
-  foglio-link.json    risultato di get_spreadsheet calendario!L2:L102 (hyperlink)
+  foglio-valori.json  risultato di get_values  calendario!A1:P (tutte le righe)
+  foglio-link.json    risultato di get_spreadsheet colonna L (hyperlink)
 Uscita:
   regate.js           window.REGATE = [...]  (solo campi pubblici)
 
 Escluse di proposito: Note (K) e Partecipazioni (M/N/O).
-Coefficiente (G): pubblico dal 22/12/2026, come chiesto da Michele: 1 per le veleggiate,
-coefficiente FIV/UVAI del foglio x 2 per le regate (1 x 2 se il foglio non ne ha uno). Da perfezionare.
+Coefficiente: dal 25/12/2026 e' la colonna "Coefficiente sito" (P) del foglio, che Michele modifica a mano.
+La colonna G (FIV/UVAI) non si usa piu'. Se la cella e' vuota vale la regola di base:
+veleggiata 1, regata a bastone 2, altura <50 mn 2,5, 50-99 3, 100-199 4, da 200 in su 5.
 Le date 2027 non si deducono mai: se J e' vuota la regata e' "da confermare".
 Uso:  python build.py
 """
@@ -152,14 +153,16 @@ def equipaggi(nome, cat, x2):
     return ["X2", "Xtutti"] if x2 else ["Xtutti"]
 
 
-def coefficiente(cat, nome, valore):
+def coefficiente(cat, nome, valore, mn):
+    valore = pulisci(str(valore))
+    if valore:
+        return round(float(valore.replace(",", ".")), 2)  # un testo non numerico ferma tutto: va corretto nel foglio
+    print(f"coefficiente sito mancante, uso la regola di base: {nome}")
     if tipo(cat, nome) == "veleggiata":
         return 1.0
-    try:
-        base = float(str(valore).replace(",", "."))
-    except ValueError:
-        base = 1.0
-    return round(base * 2, 2)
+    if not mn or mn < 15:  # senza miglia o percorso cortissimo: a bastone
+        return 2.0
+    return 2.5 if mn < 50 else 3.0 if mn < 100 else 4.0 if mn < 200 else 5.0
 
 
 def categoria(cat):
@@ -229,7 +232,9 @@ def main():
     link = json.loads((DATI / "foglio-link.json").read_text(encoding="utf-8"))
     righe_link = link["content"]["sheets"][0]["data"][0]["rowData"]
     regate, visti = [], set()
+    col_sito = [pulisci(x).lower() for x in valori[0]].index("coefficiente sito")
     for i, r in enumerate(valori[1:]):
+        sito = r[col_sito] if len(r) > col_sito else ""
         r = (r + [""] * 12)[:12]
         nome = pulisci(r[0])
         if not nome:
@@ -264,7 +269,7 @@ def main():
             "mare": pulisci(r[3]),
             "x2": r[4].strip().upper() == "TRUE",
             "equipaggi": equipaggi(nome, r[5], r[4].strip().upper() == "TRUE"),
-            "coeff": coefficiente(r[5], nome, r[6]),
+            "coeff": coefficiente(r[5], nome, sito, nm),
             "tipo": tipo(r[5], nome),
             "categoria": categoria(r[5]),
             "mn": nm, "distanza": ntesto,

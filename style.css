@@ -275,6 +275,9 @@ dialog::backdrop{background:rgba(19,48,74,.6)}
 .sk-ris{background:var(--carta);padding:14px 16px 16px;margin:0 0 20px}
 .sk-ris h3{margin:0 0 10px;font-size:18px;font-weight:600;color:var(--notte)}
 .sk-ris dl{margin:0 0 12px}
+.sk-ris dl:empty{display:none}
+.sk-ris h4{margin:16px 0 8px;font-size:16px;font-weight:600;color:var(--notte)}
+.sk-ris .classi{gap:6px 16px;margin-bottom:16px}
 .sk-ris .azioni{margin:0}
 .sk-doc{border-top:1px solid var(--riga);padding:14px 0 4px;margin:0 0 16px}
 .sk-doc h3{margin:0 0 8px;font-size:18px;font-weight:600;color:var(--notte)}

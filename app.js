@@ -34,7 +34,10 @@
     if (d.classifiche) return { url: `${RRS}/documents/${d.evento}/event`, anno: d.anno };
     return null; };
   // un'edizione puo' avere solo una nota (annullata, rinviata) senza vincitori
-  const vinto = x => !!(x && (x.compensato || x.reale));
+  const vinto = x => !!(x && (x.compensato || x.reale || (x.classi || []).length));
+  // chi mostrare come vincitore: l'assoluto, oppure i primi due vincitori di classe
+  const vincitore = x => barca(x.compensato) || barca(x.reale);
+  const diClasse = x => (x.classi || []).slice(0, 2).map(([c, v]) => `${barca(v)} (${c})`).join(", ") + ((x.classi || []).length > 2 ? (x.classi.length === 3 ? " e un altro" : ` e altri ${x.classi.length - 2}`) : "");
   const conRis = r => vinto(risultato(r)) || !!ufficiale(r);
   const breve = arr => {
     const x = giorno(arr[0][0]), y = giorno(arr[0][1]);
@@ -103,8 +106,8 @@
       ? (r.date.length > 1 ? `${r.date.length} giornate: ${testoDate(r.date)}` : "")
       : (r.date2026.length ? `Nel 2026: ${testoDate(r.date2026)}` : "");
     const ris = risultato(r), uff = ufficiale(r), annoRis = vinto(ris) ? ris.anno : uff && uff.anno;
-    const vince = ris && (barca(ris.compensato) || barca(ris.reale));
-    const linea = ris && !vinto(ris) && ris.nota ? `<span class="r-ris">Edizione ${ris.anno}: ${esc(ris.nota)}</span>` : ris ? `<span class="r-ris">Edizione ${ris.anno} conclusa: vince <b>${esc(vince)}</b>${ris.reale && barca(ris.reale) !== vince ? `, line honours a <b>${esc(barca(ris.reale))}</b>` : ""}</span>` : "";
+    const vince = ris && vincitore(ris);
+    const linea = ris && !vinto(ris) && ris.nota ? `<span class="r-ris">Edizione ${ris.anno}: ${esc(ris.nota)}</span>` : ris && !vince ? `<span class="r-ris">Edizione ${ris.anno} conclusa, vincitori di classe: <b>${esc(diClasse(ris))}</b></span>` : ris ? `<span class="r-ris">Edizione ${ris.anno} conclusa: vince <b>${esc(vince)}</b>${ris.reale && barca(ris.reale) !== vince ? `, line honours a <b>${esc(barca(ris.reale))}</b>` : ""}</span>` : "";
     const eq = r.equipaggi || (r.x2 ? ["X2", "Xtutti"] : ["Xtutti"]);
     const tags = `<div class="c-ris">${annoRis ? `<span class="tag ris">Risultati ${annoRis}</span>` : ""}</div>
       <div class="c-eq" aria-label="Equipaggi: ${esc(eq.join(", "))}">${eq.map(e => `<span class="tag">${esc(e)}</span>`).join("")}</div>
@@ -259,7 +262,7 @@
     ].join("");
     const ris = risultato(r), uff = ufficiale(r), doc = DOC[r.id];
     const blocco = ris || uff ? `<section class="sk-ris"><h3>Edizione ${ris ? ris.anno : uff.anno}${vinto(ris) || uff ? " conclusa: i risultati" : ""}</h3>${ris ? `<dl>${[
-        ["Vincitore in tempo compensato", ris.compensato], ["Line honours", ris.reale], ["Nota", ris.nota]].filter(([, v]) => v).map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join("")}</dl>` : ""}
+        ["Vincitore in tempo compensato", ris.compensato], ["Line honours", ris.reale], ["Nota", ris.nota]].filter(([, v]) => v).map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join("")}</dl>${(ris.classi || []).length ? `<h4>Vincitori di classe</h4><dl class="classi">${ris.classi.map(([c, v]) => `<dt>${esc(c)}</dt><dd>${esc(v)}</dd>`).join("")}</dl>` : ""}` : ""}
         <div class="azioni">${uff ? `<a class="bottone primo" href="${esc(uff.url)}" target="_blank" rel="noopener">Classifica ufficiale (Racing Rules of Sailing)</a>` : ""}${ris ? `<a class="bottone" href="${esc(ris.link)}" target="_blank" rel="noopener">${uff ? "Resoconto" : vinto(ris) ? "Classifica e resoconto" : "Notizia"} (${esc(ris.fonte)})</a>` : ""}</div></section>`
       : finita(r.date2026) ? `<p class="sk-nonris">Edizione 2026 conclusa. I risultati non sono ancora in archivio: li trovi sul sito ufficiale.</p>` : "";
     $("sk").innerHTML = `<div class="sk-testa"><h2 id="sk-nome">${esc(r.nome)}</h2><p>${r.confermata ? esc(testoDate(r.date)) + " 2027" + (finita(r.date) ? ", conclusa" : "") : "Data 2027 da confermare"}</p></div>
@@ -359,6 +362,6 @@
 
   addEventListener("claude:export", e => e.detail.setRows("#lista", visibili.map(r => ({
     Regata: r.nome, "Date 2027": r.confermata ? testoDate(r.date) : "da confermare", "Edizione 2026": testoDate(r.date2026),
-    Porto: r.luogo, Regione: r.regione, Mare: r.mare, Tipo: tipoDi(r.tipo).t, Distanza: r.distanza, X2: r.x2 ? "sì" : "", "Vincitore ultima edizione": risultato(r) ? barca(risultato(r).compensato) || barca(risultato(r).reale) : "", "Sito ufficiale": r.url,
+    Porto: r.luogo, Regione: r.regione, Mare: r.mare, Tipo: tipoDi(r.tipo).t, Distanza: r.distanza, X2: r.x2 ? "sì" : "", "Vincitore ultima edizione": risultato(r) ? vincitore(risultato(r)) || diClasse(risultato(r)) : "", "Sito ufficiale": r.url,
   }))));
 }
