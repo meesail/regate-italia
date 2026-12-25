@@ -147,12 +147,15 @@
     p.n++; return m.set(r.luogo, p);
   }, new Map()).values()].filter(p => p.lon >= B.lon0).sort((a, b) => b.n - a.n);
   // etichetta verso il mare: a destra sull'Adriatico, a sinistra sul Tirreno; qualche porto vicino va spostato
-  const ETICHETTE = {};
+  const ETICHETTE = { "Gaeta": [6, -20, "start"], "Sanremo": [-20, -18, "middle"] };
   // alto Adriatico: porti troppo vicini, cerchio con il numero di eventi spostato e linea fino al porto (lon, lat, lato del nome)
   const RICHIAMI = {
     "Chioggia": [12.68, 45.02, "d"], "Venezia": [12.78, 45.38, "d"],
     "Caorle": [12.5, 46.0, "s"], "Lignano Sabbiadoro": [12.95, 46.35, "s"],
     "Monfalcone": [14.25, 46.6, "d"], "Duino": [14.25, 46.28, "d"], "Portopiccolo Sistiana": [14.25, 45.96, "d"], "Trieste": [14.25, 45.64, "d"],
+    // Golfo dei Poeti: sei porti in pochi chilometri, richiamati verso l'interno
+    "Porto Venere": [9.05, 44.85, "s"], "Le Grazie": [9.22, 45.17, "s"], "La Spezia": [9.39, 45.49, "s"],
+    "Lerici": [9.56, 45.81, "s"], "Ameglia": [9.73, 46.13, "s"], "Marina di Carrara": [9.9, 46.45, "s"],
   };
   const svg = $("mappa");
   svg.setAttribute("viewBox", `0 0 ${M.w} ${M.h}`);
@@ -222,7 +225,7 @@
     const fine = giorno(b); fine.setDate(fine.getDate() + 1);
     const ini = giorno(a);
     const d = `${ini.getFullYear()}${String(ini.getMonth() + 1).padStart(2, "0")}${String(ini.getDate()).padStart(2, "0")}/${fine.getFullYear()}${String(fine.getMonth() + 1).padStart(2, "0")}${String(fine.getDate()).padStart(2, "0")}`;
-    const p = new URLSearchParams({ action: "TEMPLATE", text: r.nome, dates: d, location: `${r.luogo}, ${r.regione}`, details: r.url ? `Sito ufficiale: ${r.url}` : "" });
+    const p = new URLSearchParams({ action: "TEMPLATE", text: r.nome, dates: d, location: `${r.luogo}, ${r.regione}`, details: r.url ? `${r.fonte ? "Informazioni" : "Sito ufficiale"}: ${r.url}` : "" });
     return "https://calendar.google.com/calendar/render?" + p;
   };
   const ics = r => {
@@ -249,7 +252,7 @@
       ["Organizza", esc(r.organizza)],
     ].filter(([, v]) => v).map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join("");
     const az = [
-      r.url ? `<a class="bottone primo" href="${esc(r.url)}" target="_blank" rel="noopener">Sito ufficiale (${esc(dom)})</a>` : "",
+      r.url ? `<a class="bottone primo" href="${esc(r.url)}" target="_blank" rel="noopener">${r.fonte && dom.startsWith("leganavalelerici.it") ? "Calendario" : "Sito ufficiale"} (${esc(dom)})</a>` : "",
       ...(r.confermata ? r.date.map((d, i) => `<a class="bottone" href="${esc(gcal(r, d))}" target="_blank" rel="noopener">Aggiungi a Google Calendar${r.date.length > 1 ? ` (${i + 1})` : ""}</a>`) : []),
       r.confermata ? `<a class="bottone" href="data:text/calendar;charset=utf-8,${encodeURIComponent(ics(r))}" download="${esc(r.id)}.ics">Scarica .ics</a>` : "",
       `<button type="button" class="bottone" id="copia">Copia il link</button>`,
@@ -264,7 +267,7 @@
         doc.bando ? `<li><a href="${RRS}/documents/${doc.bando}" target="_blank" rel="noopener">Bando di regata</a></li>` : "",
         doc.istruzioni ? `<li><a href="${RRS}/documents/${doc.istruzioni}" target="_blank" rel="noopener">Istruzioni di regata</a></li>` : "",
         `<li><a href="${RRS}/documents/${doc.evento}/event" target="_blank" rel="noopener">Tutti i documenti e i comunicati</a></li>`].join("")}</ul><small>Su Racing Rules of Sailing, la piattaforma dove il circolo pubblica l'albo ufficiale.</small></section>` : ""}<div class="azioni">${az}</div>
-      <p class="avviso">${r.confermata ? "Data presa dal sito ufficiale. Il bando della regata resta il riferimento." : "Appena il circolo pubblica le date 2027 le aggiungiamo qui."}</p></div>`;
+      <p class="avviso">${r.fonte ? `Data presa dal calendario 2027 della ${esc(r.fonte)}, non dal sito dell'organizzatore. Verificala sul bando della regata.` : r.confermata ? "Data presa dal sito ufficiale. Il bando della regata resta il riferimento." : "Appena il circolo pubblica le date 2027 le aggiungiamo qui."}</p></div>`;
     $("copia").addEventListener("click", async e => {
       const url = location.href.split("#")[0] + "#r-" + r.id;
       try { await navigator.clipboard.writeText(url); e.target.textContent = "Link copiato"; }

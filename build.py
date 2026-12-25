@@ -18,7 +18,7 @@ from pathlib import Path
 
 QUI = Path(__file__).parent
 DATI = QUI / "data"
-CONTROLLO = "22/12/2026"  # data dell'ultimo controllo delle fonti
+CONTROLLO = "25/12/2026"  # data dell'ultimo controllo delle fonti
 
 MESI = ["gennaio", "febbraio", "marzo", "aprile", "maggio", "giugno", "luglio",
         "agosto", "settembre", "ottobre", "novembre", "dicembre"]
@@ -76,6 +76,18 @@ LUOGHI = {
     "Viareggio": ("Viareggio", "Toscana", 10.25, 43.87),
     "Yacht Club Adriaco": ("Trieste", "Friuli Venezia Giulia", 13.76, 45.65),
     "Yacht Club Venezia": ("Venezia", "Veneto", 12.34, 45.43),
+    "Ameglia": ("Ameglia", "Liguria", 9.99, 44.05),
+    "Cala dei Sardi": ("Cala dei Sardi (Porto Rotondo)", "Sardegna", 9.52, 40.99),
+    "Capraia": ("Capraia Isola", "Toscana", 9.85, 43.05),
+    "Chiavari": ("Chiavari", "Liguria", 9.32, 44.31),
+    "Golfo del Tigullio": ("Golfo del Tigullio", "Liguria", 9.26, 44.32),
+    "Le Grazie": ("Le Grazie", "Liguria", 9.84, 44.07),
+    "Lerici": ("Lerici", "Liguria", 9.91, 44.07),
+    "Porto Cervo": ("Porto Cervo", "Sardegna", 9.54, 41.14),
+    "Porto Venere": ("Porto Venere", "Liguria", 9.84, 44.05),
+    "Procida": ("Procida", "Campania", 14.03, 40.77),
+    "Rosignano": ("Rosignano", "Toscana", 10.42, 43.40),
+    "Sanremo": ("Sanremo", "Liguria", 7.78, 43.82),
 }
 
 # testo della cella Link senza URL -> sito ufficiale gia' presente nel foglio
@@ -109,7 +121,7 @@ def tipo(cat, nome):
         return "offshore" if "transadriatica" in nome.lower() else "nazionale"
     if c.startswith("veleggiata"):
         return "veleggiata"
-    if "aive" in c:
+    if "aive" in c or "epoca" in c:
         return "epoca"
     if "offshore" in c:
         return "offshore"
@@ -252,6 +264,8 @@ def main():
             "categoria": categoria(r[5]),
             "mn": nm, "distanza": ntesto,
             "confermata": bool(d27),
+            # data presa dal calendario di un altro circolo e non dall'organizzatore (nota "Fonte data: ...")
+            "fonte": "Lega Navale di Lerici" if d27 and pulisci(r[10]).startswith("Fonte data: calendario 2027 LNI Lerici") else "",
             "date": [[a.isoformat(), b.isoformat()] for a, b in d27],
             "date2026": [[a.isoformat(), b.isoformat()] for a, b in d26],
             "mese": m, "giorno": g,
