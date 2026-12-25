@@ -25,6 +25,7 @@ MESI = ["gennaio", "febbraio", "marzo", "aprile", "maggio", "giugno", "luglio",
 
 # localita' del foglio -> (nome pubblico, regione, lon, lat)
 LUOGHI = {
+    "Ancona": ("Ancona", "Marche", 13.50, 43.62),
     "Alassio": ("Alassio", "Liguria", 8.17, 44.00),
     "Anzio": ("Anzio", "Lazio", 12.63, 41.45),
     "Bari": ("Bari", "Puglia", 16.87, 41.13),
