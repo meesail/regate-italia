@@ -134,6 +134,10 @@ def tipo(cat, nome):
 # equipaggi ammessi, dove nome e categoria del foglio non bastano
 EQUIPAGGI_FIX = {
     "Roma / Riva per Tutti": ["X1", "X2", "Xtutti"],  # dal 2027 Roma Sailing Week: Roma per Uno, per Due, per Tutti
+    "Regata Accademia Navale - RAN 630": ["X1", "X2", "Xtutti"],  # nel 2026 anche solitari in classe IRC
+    "Carthago Dilecta Est": ["X1", "X2", "Xtutti"],  # bandi 2026 distinti per X1 e per X2/equipaggio
+    "Trofeo Miramare": ["X2"],  # bando 2026: solo ORC Double Handed
+    "Trofeo Rosa dei Venti (NARC)": ["X2"],  # circuito Solo 2, equipaggio di due persone
 }
 
 
@@ -266,7 +270,8 @@ def main():
             "mn": nm, "distanza": ntesto,
             "confermata": bool(d27),
             # data presa dal calendario di un altro circolo e non dall'organizzatore (nota "Fonte data: ...")
-            "fonte": "Lega Navale di Lerici" if d27 and pulisci(r[10]).startswith("Fonte data: calendario 2027 LNI Lerici") else "",
+            "fonte": "Lega Navale di Lerici" if d27 and pulisci(r[10]).startswith("Fonte data: calendario 2027 LNI Lerici") else (
+                "stagione dei circoli di Chioggia (pubblicato da VelaVeneta)" if d27 and "calendario 2027 dei circoli di Chioggia" in r[10] else ""),
             "date": [[a.isoformat(), b.isoformat()] for a, b in d27],
             "date2026": [[a.isoformat(), b.isoformat()] for a, b in d26],
             "mese": m, "giorno": g,
