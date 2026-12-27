@@ -3,8 +3,9 @@
 Uso: python classifiche_build.py        (dopo build.py, che aggiorna i coefficienti in regate.js)
 - Le classifiche ufficiali 2026 (racingrulesofsailing.org) sono trascritte in classifiche/2026.json.
 - I coefficienti sono quelli della colonna "Coefficiente sito" del foglio, letti da regate.js.
-Punti: coefficiente x 100 x (iscritti - posizione + 1) / iscritti, 0 a chi non è partito o non ha finito.
-Con meno di 5 iscritti nella classe i punti si riducono in proporzione (iscritti / 5).
+Punti del piazzamento: 10 al primo di classe, 9 al secondo, fino a 1 al decimo, per il coefficiente.
+Con meno di 5 iscritti nella classe si riducono in proporzione (iscritti / 5).
+In più 1 punto fisso per ogni regata a cui la barca partecipa, anche se si ritira; niente a chi non parte (DNS, DNC).
 Ogni barca conta una volta per regata, con la classe che le dà più punti.
 """
 import datetime, json, re, pathlib, unicodedata
@@ -12,6 +13,9 @@ from collections import Counter, defaultdict
 
 QUI = pathlib.Path(__file__).parent
 MINIMO = 5                      # iscritti nella classe per avere i punti pieni
+PRIMO = 10                      # punti del primo di classe, poi uno in meno per ogni posto
+PARTECIPAZIONE = 1              # punti fissi per ogni regata corsa, senza coefficiente
+ADESIVO = 50                    # punti per avere l'adesivo
 EPOCA = "Regate classiche AIVE"  # categoria del foglio che va nella classifica vele d'epoca
 # stessa barca scritta in modi diversi nelle classifiche (nome già ripulito -> nome unico)
 STESSO_NOME = {"PALAYATYCHE": "PALAIATYCHE", "PARVASIDERA": "PARVADISERA"}
@@ -35,10 +39,19 @@ def chiave(barca, velico, epoca):
     return nome + "|" + (re.sub(r"\D", "", velico) or pulito(velico))
 
 
-def punti(coeff, pos, n, stato):
-    if stato or pos is None:
+def partita(pos, prove, stato):
+    """Falso per DNS e DNC, anche quando lo stato è incompleto ma tutte le prove sono DNS o DNC."""
+    if stato in ("DNS", "DNC") or (pos is None and not stato):
+        return False
+    esiti = [p.strip() for p in str(prove or "").split(",")]
+    return not (stato and all(p in ("DNS", "DNC") for p in esiti))
+
+
+def punti(coeff, pos, n, stato, prove):
+    if not partita(pos, prove, stato):
         return 0
-    return round(coeff * 100 * (n - pos + 1) / n * min(1, n / MINIMO))
+    piazzamento = 0 if stato else coeff * max(0, PRIMO + 1 - pos) * min(1, n / MINIMO)
+    return round(piazzamento + PARTECIPAZIONE, 1)
 
 
 def main():
@@ -57,16 +70,16 @@ def main():
         for g in r["gruppi"]:
             n = len(g["righe"])
             for riga in g["righe"]:
-                pos, vel, nome, *_, stato = riga
+                pos, vel, nome, *_, prove, stato = riga
                 ch = chiave(nome, vel, epoca)
                 riga.append(ch)          # il sito raggruppa le barche con la stessa chiave
                 nomi[(epoca, ch)][(nome, vel)] += 1
-                pt = punti(coeff, pos, n, stato)
+                pt = punti(coeff, pos, n, stato, prove)
                 if ch not in migliori or pt > migliori[ch][0]:
                     migliori[ch] = (pt, None if stato else pos, n)
         for ch, (pt, pos, n) in migliori.items():
             b = barche.setdefault((epoca, ch), {"chiave": ch, "punti": 0, "regate": []})
-            b["punti"] += pt
+            b["punti"] = round(b["punti"] + pt, 1)
             b["regate"].append([k, pos, n, pt])
         elenco.append(r)
 
@@ -82,7 +95,7 @@ def main():
 
     oggi = datetime.date.today().strftime("%d/%m/%Y")
     js = "// Generato da classifiche_build.py. Non modificare a mano.\nwindow.CLASSIFICHE = " + \
-         json.dumps({"aggiornato": oggi, "regate": elenco, "classifica": classifica},
+         json.dumps({"aggiornato": oggi, "adesivo": ADESIVO, "regate": elenco, "classifica": classifica},
                     ensure_ascii=False, separators=(",", ":")) + ";\n"
     (QUI / "classifiche.js").write_text(js, encoding="utf-8")
     n = sum(len(g["righe"]) for r in elenco for g in r["gruppi"])

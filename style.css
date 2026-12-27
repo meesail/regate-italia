@@ -207,6 +207,8 @@ button.testo{background:none;border:0;color:var(--notte);text-decoration:underli
 .classifica h3{font-size:clamp(28px,3vw,36px);font-weight:700}
 .classifica>p{max-width:70ch;margin:10px 0 18px}
 .classifica>.motto{font-size:19px;color:var(--notte);margin:8px 0 0}
+.adesivo{display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:600;color:var(--notte)}
+.adesivo svg{flex:none;fill:var(--rosso)}
 .cl-lista{list-style:none;margin:16px 0 4px;padding:0;counter-reset:none}
 .cl-lista li{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:16px;align-items:center;padding:8px 0;border-bottom:1px solid var(--riga)}
 .cl-lista .pos{font-size:28px;font-weight:300;color:var(--rosso);font-variant-numeric:tabular-nums;text-align:end}
