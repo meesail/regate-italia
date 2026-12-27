@@ -2,15 +2,16 @@
 
 Ingresso (in data/):
   foglio-valori.json  risultato di get_values  calendario!A1:P (tutte le righe)
-  foglio-link.json    risultato di get_spreadsheet colonna L (hyperlink)
+  foglio-link.json    risultato di get_spreadsheet, colonna "Link Ufficiale" (M, da M2 in giu': hyperlink)
 Uscita:
   regate.js           window.REGATE = [...]  (solo campi pubblici)
 
-Escluse di proposito: Note (K) e Partecipazioni (M/N/O).
-Coefficiente: dal 25/12/2026 e' la colonna "Coefficiente sito" (P) del foglio, che Michele modifica a mano.
-La colonna G (FIV/UVAI) non si usa piu'. Se la cella e' vuota vale la regola di base:
+Le colonne si riconoscono dal titolo nella prima riga, non dalla posizione.
+Escluse di proposito: Note e Partecipazioni.
+Coefficiente: dal 25/12/2026 e' la colonna "Coefficiente sito" del foglio, che Michele modifica a mano.
+Dal 27/12/2026 sta in H, accanto a "Coefficiente" (G, FIV/UVAI), che non si usa piu'. Se la cella e' vuota vale la regola di base:
 veleggiata 1, regata a bastone 2, altura <50 mn 2,5, 50-99 3, 100-199 4, da 200 in su 5.
-Le date 2027 non si deducono mai: se J e' vuota la regata e' "da confermare".
+Le date 2027 non si deducono mai: se "Data prevista 2027" e' vuota la regata e' "da confermare".
 Uso:  python build.py
 """
 import json, re, sys, unicodedata
@@ -231,15 +232,21 @@ def distanza(t):
     return None, t
 
 
+# titoli delle colonne del foglio, nell'ordine usato in main()
+COLONNE = ["Regata / Evento", "Distanza NM", "Località", "Mare", "Double Handed", "Categoria", "Coefficiente",
+           "MESE", "Data Prevista 2026", "Data prevista 2027", "Note", "Link Ufficiale", "Coefficiente sito"]
+
+
 def main():
     valori = json.loads((DATI / "foglio-valori.json").read_text(encoding="utf-8"))["values"]
     link = json.loads((DATI / "foglio-link.json").read_text(encoding="utf-8"))
     righe_link = link["content"]["sheets"][0]["data"][0]["rowData"]
     regate, visti = [], set()
-    col_sito = [pulisci(x).lower() for x in valori[0]].index("coefficiente sito")
+    titoli = [pulisci(x).lower() for x in valori[0]]
+    posti = [titoli.index(c.lower()) for c in COLONNE]  # una colonna rinominata o tolta ferma tutto
     for i, r in enumerate(valori[1:]):
-        sito = r[col_sito] if len(r) > col_sito else ""
-        r = (r + [""] * 12)[:12]
+        r = [r[p] if p < len(r) else "" for p in posti]
+        sito = r[12]
         nome = pulisci(r[0])
         if not nome:
             continue
