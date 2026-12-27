@@ -6,7 +6,6 @@
   --notte-2:#1d4466;    /* batimetriche sul blu */
   --mare:#0e60c6;       /* link, fuoco, marchio */
   --rosso:#bc0000;      /* accento: date, boe */
-  --oro:#e0a526;        /* solo per il Bozzello d'oro */
   --testo:#4d4d4d;
   --fondo:#ffffff;
   --fondo-2:#f8f8ff;    /* fasce alternate */
@@ -208,11 +207,6 @@ button.testo{background:none;border:0;color:var(--notte);text-decoration:underli
 .classifica h3{font-size:clamp(28px,3vw,36px);font-weight:700}
 .classifica>p{max-width:70ch;margin:10px 0 18px}
 .classifica>.motto{font-size:19px;color:var(--notte);margin:8px 0 0}
-.bozzello{display:inline-flex;align-items:center;gap:8px;margin-top:6px;font-size:16px;font-weight:600;color:var(--notte)}
-.bozzello svg{flex:none;fill:none;stroke:var(--notte);stroke-width:1.5}
-.bozzello .cassa{fill:var(--oro)}
-.bozzello .puleggia{fill:#fff}
-.bozzello .perno{fill:var(--notte);stroke:none}
 .cl-lista{list-style:none;margin:16px 0 4px;padding:0;counter-reset:none}
 .cl-lista li{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:16px;align-items:center;padding:8px 0;border-bottom:1px solid var(--riga)}
 .cl-lista .pos{font-size:28px;font-weight:300;color:var(--rosso);font-variant-numeric:tabular-nums;text-align:end}

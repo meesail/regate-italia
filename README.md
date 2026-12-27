@@ -18,7 +18,7 @@ Indirizzo: https://regate.michelelonghi.it (GitHub Pages, file `CNAME`).
 - Documenti ufficiali (bando, istruzioni, classifica) su Racing Rules of Sailing: `documenti.json` (id evento e id dei documenti, edizione 2026). Lo stesso `python risultati_build.py` li mette in `risultati.js`. Il sito RRS blocca le richieste troppo fitte (errore 403): cercare a piccoli gruppi.
 
 ## Ricerca per barca e Classificazza
-- "Classificazza" è il nome della classifica di prova, "Bozzello d'oro" il titolo di chi è primo (altura e vele d'epoca).
+- "Classificazza" è il nome della classifica di prova.
 - Sorgente: `classifiche/2026.json`, le classifiche ufficiali di racingrulesofsailing.org trascritte (regata, documento, classi, righe).
 - Dopo una modifica, o quando cambiano i coefficienti nel foglio: prima `python build.py`, poi `python classifiche_build.py`, e alza il `?v=N` in index.html.
 - I punti usano la colonna "Coefficiente sito" del foglio. Con meno di 5 iscritti nella classe si riducono in proporzione (iscritti / 5).
