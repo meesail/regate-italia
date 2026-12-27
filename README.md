@@ -22,6 +22,6 @@ Indirizzo: https://regate.michelelonghi.it (GitHub Pages, file `CNAME`).
 - "Classificazza" è il nome della classifica di prova.
 - Sorgente: `classifiche/2026.json`, le classifiche ufficiali di racingrulesofsailing.org trascritte (regata, documento, classi, righe).
 - Dopo una modifica, o quando cambiano i coefficienti nel foglio: prima `python build.py`, poi `python classifiche_build.py`, e alza il `?v=N` in index.html.
-- I punti usano la colonna "Coefficiente sito" del foglio. Il piazzamento vale da 10 (primo di classe) a 1 (decimo) per il coefficiente, più 1 punto fisso per ogni regata corsa. Con meno di 5 iscritti nella classe i punti del piazzamento si riducono in proporzione (iscritti / 5). La soglia dell'adesivo è `ADESIVO` in `classifiche_build.py`, ed è scritta a mano anche in index.html.
+- I punti usano la colonna "Coefficiente sito" del foglio. Il primo di classe prende 10 punti, il secondo 9 e così via, 1 dal decimo in poi, per il coefficiente. Con meno di 10 barche nella classe i punti si dimezzano. La soglia dell'adesivo è `ADESIVO` in `classifiche_build.py`, ed è scritta a mano anche in index.html.
 - Nell'altura una barca si riconosce da nazione e numero velico, nelle vele d'epoca dal nome.
 - Il numero delle regate è scritto a mano in due frasi di index.html.
