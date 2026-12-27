@@ -37,7 +37,7 @@ Corsivo 300 per i nomi dei mari sulla mappa.
 
 ## Cosa evitare
 - Ombre sulle schede, angoli molto arrotondati e sfumature.
-- Altri colori di accento oltre al rosso.
+- Altri colori di accento oltre al rosso. Unica eccezione: l'oro `#E0A526` del Bozzello d'oro.
 - Foto prese da altri siti.
 
 ## Termini di vela

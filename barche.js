@@ -53,7 +53,11 @@
     .map(b => `<button type="button" class="testo" data-barca="${esc(b.nome)}">${esc(b.nome)}</button>`).join(", ");
   $("suggerite").addEventListener("click", e => { const t = e.target.closest("[data-barca]"); if (t) vai(t.dataset.barca); });
 
-  // classifica di prova
+  // Classificazza (classifica di prova): chi è primo ha il Bozzello d'oro
+  const BOZZELLO = `<span class="bozzello"><svg viewBox="0 0 24 32" width="21" height="28" aria-hidden="true">
+    <path class="cima" d="M7 19v12M17 19v12"/><circle class="anello" cx="12" cy="4" r="2.8"/>
+    <rect class="cassa" x="3" y="7" width="18" height="21" rx="9"/><circle class="puleggia" cx="12" cy="17.5" r="5.5"/><circle class="perno" cx="12" cy="17.5" r="1.6"/>
+  </svg>Bozzello d'oro</span>`;
   let quale = "altura", aperta = false;
   const lista = $("cl-lista"), bottone = $("cl-tutte");
   const disegna = () => {
@@ -64,7 +68,7 @@
       if (!aperta && i >= 10) return "";
       const reg = b.regate.map(([id, p, n, pt]) => `${REG[id].titolo.replace(/ \(.*\)/, "")}: ${p ? `${p}ª su ${n}` : "non partita"}, ${pt} punti`).join("; ");
       return `<li><span class="pos">${pos}</span>
-        <span class="nome"><button type="button" class="testo" data-barca="${esc(b.barca)}">${esc(b.barca)}</button><small>${esc(b.velico)}${b.velico ? ", " : ""}${b.regate.length === 1 ? "1 regata" : `${b.regate.length} regate`}</small></span>
+        <span class="nome"><button type="button" class="testo" data-barca="${esc(b.barca)}">${esc(b.barca)}</button><small>${esc(b.velico)}${b.velico ? ", " : ""}${b.regate.length === 1 ? "1 regata" : `${b.regate.length} regate`}</small>${pos === 1 ? BOZZELLO : ""}</span>
         <span class="punti" title="${esc(reg)}">${b.punti}<small> punti</small></span></li>`;
     }).join("");
     bottone.hidden = v.length <= 10;
