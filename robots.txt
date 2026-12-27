@@ -1,0 +1,5 @@
+# Tutti i crawler sono benvenuti, compresi quelli delle chat IA.
+User-agent: *
+Allow: /
+
+Sitemap: https://regate.michelelonghi.it/sitemap.xml

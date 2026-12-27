@@ -143,7 +143,7 @@ button.testo{background:none;border:0;color:var(--notte);text-decoration:underli
 .tag.ris{border-color:var(--rosso);color:var(--rosso);font-weight:600}
 .r-cat{display:block;font-size:14px;color:var(--rosso);margin-bottom:2px}
 .r-cat i{display:inline-block;width:9px;height:9px;background:var(--c);margin-inline-end:6px}
-.r-nome{font-weight:600;font-size:19px;line-height:1.25;background:none;border:0;padding:0;color:var(--notte);text-align:start;cursor:pointer}
+.r-nome{display:inline-block;text-decoration:none;font-weight:600;font-size:19px;line-height:1.25;background:none;border:0;padding:0;color:var(--notte);text-align:start;cursor:pointer}
 .r-luogo{display:block;font-size:15px;color:var(--grigio);margin-top:2px}
 .r-luogo em{font-style:normal;color:var(--testo)}
 .r-tag{display:grid;grid-template-columns:128px 84px 104px;gap:14px;align-items:center}
@@ -239,6 +239,9 @@ button.testo{background:none;border:0;color:var(--notte);text-decoration:underli
 .informativa th,.informativa td{padding:8px 0;border-bottom:1px solid var(--riga);text-align:start}
 .informativa th{color:var(--notte);font-weight:600}
 .informativa :is(th,td):last-child{text-align:end;font-variant-numeric:tabular-nums}
+.informativa table.voci{max-width:none}
+.informativa .voci th{width:38%;padding-inline-end:16px;font-weight:400;color:var(--grigio);vertical-align:top}
+.informativa .voci td{text-align:start}
 .banda{padding:0 var(--largo) 56px}
 .banda .testata{padding-top:56px}
 .modulo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 32px;max-width:860px;margin:0 auto}
