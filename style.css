@@ -239,7 +239,6 @@ button.testo{background:none;border:0;color:var(--notte);text-decoration:underli
 .informativa th,.informativa td{padding:8px 0;border-bottom:1px solid var(--riga);text-align:start}
 .informativa th{color:var(--notte);font-weight:600}
 .informativa :is(th,td):last-child{text-align:end;font-variant-numeric:tabular-nums}
-.informativa .da-decidere{border:1px dashed var(--rosso);padding:10px 14px;color:var(--rosso)}
 .banda{padding:0 var(--largo) 56px}
 .banda .testata{padding-top:56px}
 .modulo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 32px;max-width:860px;margin:0 auto}

@@ -66,7 +66,7 @@
       if (!aperta && i >= 10) return "";
       const reg = b.regate.map(([id, p, n, pt]) => `${REG[id].titolo.replace(/ \(.*\)/, "")}: ${p ? `${p}ª su ${n}` : "non partita o ritirata"}, ${pt === 1 ? "1 punto" : `${num(pt)} punti`}`).join("; ");
       return `<li><span class="pos">${pos}</span>
-        <span class="nome"><button type="button" class="testo" data-barca="${esc(b.barca)}">${esc(b.barca)}</button><small>${esc(b.velico)}${b.velico ? ", " : ""}${b.regate.length === 1 ? "1 regata" : `${b.regate.length} regate`}</small>${D.anno >= 2027 && b.punti >= D.adesivo ? STELLA : ""}</span>
+        <span class="nome"><button type="button" class="testo" data-barca="${esc(b.barca)}">${esc(b.barca)}</button><small>${esc(b.velico)}${b.velico ? ", " : ""}${b.regate.length === 1 ? "1 regata" : `${b.regate.length} regate`}</small>${D.anno >= 2027 && b.punti >= D.adesivo[quale] ? STELLA : ""}</span>
         <span class="punti" title="${esc(reg)}">${num(b.punti)}<small> ${b.punti === 1 ? "punto" : "punti"}</small></span></li>`;
     }).join("");
     bottone.hidden = v.length <= 10;
