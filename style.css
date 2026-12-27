@@ -206,6 +206,7 @@ button.testo{background:none;border:0;color:var(--notte);text-decoration:underli
 .classifica{max-width:960px;margin:48px auto 0}
 .classifica h3{font-size:clamp(28px,3vw,36px);font-weight:700}
 .classifica>p{max-width:70ch;margin:10px 0 18px}
+.classifica h4{margin:36px 0 0;font-size:24px;font-weight:600;color:var(--notte)}
 .classifica>.motto{font-size:19px;color:var(--notte);margin:8px 0 0}
 .adesivo{display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:600;color:var(--notte)}
 .adesivo svg{flex:none;fill:var(--rosso)}

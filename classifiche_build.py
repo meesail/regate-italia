@@ -12,6 +12,7 @@ import datetime, json, re, pathlib, unicodedata
 from collections import Counter, defaultdict
 
 QUI = pathlib.Path(__file__).parent
+ANNO = 2026                     # stagione dei risultati: l'adesivo si vince dal 2027
 MINIMO = 5                      # iscritti nella classe per avere i punti pieni
 PRIMO = 10                      # punti del primo di classe, poi uno in meno per ogni posto
 PARTECIPAZIONE = 1              # punti fissi per ogni regata corsa, senza coefficiente
@@ -95,7 +96,7 @@ def main():
 
     oggi = datetime.date.today().strftime("%d/%m/%Y")
     js = "// Generato da classifiche_build.py. Non modificare a mano.\nwindow.CLASSIFICHE = " + \
-         json.dumps({"aggiornato": oggi, "adesivo": ADESIVO, "regate": elenco, "classifica": classifica},
+         json.dumps({"aggiornato": oggi, "anno": ANNO, "adesivo": ADESIVO, "regate": elenco, "classifica": classifica},
                     ensure_ascii=False, separators=(",", ":")) + ";\n"
     (QUI / "classifiche.js").write_text(js, encoding="utf-8")
     n = sum(len(g["righe"]) for r in elenco for g in r["gruppi"])
