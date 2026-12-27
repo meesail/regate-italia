@@ -14,7 +14,7 @@ QUI = pathlib.Path(__file__).parent
 ANNO = 2026                     # stagione dei risultati: l'adesivo si vince dal 2027
 MINIMO = 10                     # con meno barche nella classe i punti si dimezzano
 PRIMO = 10                      # punti del primo di classe, poi uno in meno per ogni posto, mai meno di 1
-ADESIVO = {"altura": 100, "epoca": 50}  # punti per avere l'adesivo
+ADESIVO = 100                   # punti per avere l'adesivo
 EPOCA = "Regate classiche AIVE"  # categoria del foglio che va nella classifica vele d'epoca
 # stessa barca scritta in modi diversi nelle classifiche (nome già ripulito -> nome unico)
 STESSO_NOME = {"PALAYATYCHE": "PALAIATYCHE", "PARVASIDERA": "PARVADISERA"}
