@@ -19,7 +19,7 @@ from pathlib import Path
 
 QUI = Path(__file__).parent
 DATI = QUI / "data"
-CONTROLLO = "25/12/2026"  # data dell'ultimo controllo delle fonti
+CONTROLLO = "27/12/2026"  # data dell'ultimo controllo delle fonti
 
 MESI = ["gennaio", "febbraio", "marzo", "aprile", "maggio", "giugno", "luglio",
         "agosto", "settembre", "ottobre", "novembre", "dicembre"]
@@ -83,6 +83,10 @@ LUOGHI = {
     "Capraia": ("Capraia Isola", "Toscana", 9.85, 43.05),
     "Chiavari": ("Chiavari", "Liguria", 9.32, 44.31),
     "Golfo del Tigullio": ("Golfo del Tigullio", "Liguria", 9.26, 44.32),
+    "Lavagna": ("Lavagna", "Liguria", 9.34, 44.30),
+    "Marina di Pisticci": ("Marina di Pisticci", "Basilicata", 16.75, 40.30),
+    "Messina": ("Messina", "Sicilia", 15.57, 38.19),
+    "Sorrento": ("Sorrento", "Campania", 14.38, 40.63),
     "Le Grazie": ("Le Grazie", "Liguria", 9.84, 44.07),
     "Lerici": ("Lerici", "Liguria", 9.91, 44.07),
     "Porto Cervo": ("Porto Cervo", "Sardegna", 9.54, 41.14),
@@ -276,7 +280,9 @@ def main():
             "confermata": bool(d27),
             # data presa dal calendario di un altro circolo e non dall'organizzatore (nota "Fonte data: ...")
             "fonte": "Lega Navale di Lerici" if d27 and pulisci(r[10]).startswith("Fonte data: calendario 2027 LNI Lerici") else (
-                "stagione dei circoli di Chioggia (pubblicato da VelaVeneta)" if d27 and "calendario 2027 dei circoli di Chioggia" in r[10] else ""),
+                "stagione dei circoli di Chioggia (pubblicato da VelaVeneta)" if d27 and "calendario 2027 dei circoli di Chioggia" in r[10] else (
+                "Federazione Italiana Vela con UVAI (Normativa altura 2027)" if d27 and "Fonte data: calendario nazionale FIV-UVAI 2027" in r[10] else (
+                "piattaforma di eventi Evients" if d27 and "Fonte data: Evients" in r[10] else ""))),
             "date": [[a.isoformat(), b.isoformat()] for a, b in d27],
             "date2026": [[a.isoformat(), b.isoformat()] for a, b in d26],
             "mese": m, "giorno": g,
