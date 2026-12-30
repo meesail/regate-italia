@@ -1,4 +1,4 @@
-// Ricerca per barca (tutte le stagioni) e Classificazza (solo la stagione D.anno), dai dati di classifiche.js.
+// Ricerca per barca e Classificazza della stagione, dai dati di classifiche.js.
 (() => {
   const D = window.CLASSIFICHE;
   if (!D) return;
@@ -9,7 +9,7 @@
   const MESI = ["gen", "feb", "mar", "apr", "mag", "giu", "lug", "ago", "set", "ott", "nov", "dic"];
   const data = d => { const [a, m, g] = d.split("-"); return `${+g} ${MESI[m - 1]} ${a}`; };
   const doc = id => `https://www.racingrulesofsailing.org/documents/${id}`;
-  const REG = Object.fromEntries(D.regate.filter(r => r.data.startsWith(D.anno)).map(r => [r.id, r]));
+  const REG = Object.fromEntries(D.regate.map(r => [r.id, r]));
 
   // tutte le righe, raggruppate per barca
   const barche = new Map();
@@ -35,6 +35,8 @@
       <a href="${doc(x.g.doc || x.r.doc)}" target="_blank" rel="noopener">Classifica ufficiale<span class="nascosto"> di ${esc(x.r.titolo)} (PDF)</span></a>
     </li>`).join("")}</ul></article>`;
 
+  $("barche-vuota").hidden = tutte.length > 0;
+  $("barche-cerca").hidden = !tutte.length;
   const campo = $("cerca-barca"), esiti = $("esiti-barca");
   const cerca = () => {
     const q = norma(campo.value);

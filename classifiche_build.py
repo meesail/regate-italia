@@ -2,7 +2,7 @@
 
 Uso: python classifiche_build.py        (dopo build.py, che aggiorna i coefficienti in regate.js)
 - Le classifiche ufficiali (racingrulesofsailing.org) sono trascritte in classifiche/ANNO.json, un file per anno.
-- La ricerca usa tutti gli anni, i punti solo le regate della stagione ANNO, dal 1° gennaio al 24 ottobre.
+- La ricerca usa le regate dell'anno ANNO, i punti solo quelle dal 1° gennaio al 24 ottobre.
 - I coefficienti sono quelli della colonna "Coefficiente sito" del foglio, letti da regate.js.
 Punti: 10 al primo di classe, 9 al secondo e così via, 1 dal decimo in poi, per il coefficiente.
 Con meno di 10 barche nella classe i punti si dimezzano. Niente a chi non parte, si ritira o è squalificato.
@@ -50,7 +50,7 @@ def main():
     regate = {r["id"]: r for r in json.loads(re.search(
         r"window\.REGATE = (\[.*\])", (QUI / "regate.js").read_text(encoding="utf-8"), re.S).group(1))}
     dati = [kv for f in sorted((QUI / "classifiche").glob("20[0-9][0-9].json"))
-            for kv in json.loads(f.read_text(encoding="utf-8"))["regate"].items()]
+            for kv in json.loads(f.read_text(encoding="utf-8"))["regate"].items() if kv[1]["data"].startswith(str(ANNO))]
     mancano = [k for k, _ in dati if k not in regate]
     if mancano:
         raise SystemExit(f"regate non presenti in regate.js: {mancano}")
