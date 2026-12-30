@@ -19,9 +19,9 @@ SITO = "https://" + (QUI / "CNAME").read_text(encoding="utf-8").strip()
 ANNO = 2027
 MESI = ["gennaio", "febbraio", "marzo", "aprile", "maggio", "giugno", "luglio",
         "agosto", "settembre", "ottobre", "novembre", "dicembre"]
-# stessi nomi e colori di app.js
-TIPI = {"offshore": ("Altura e offshore", "#bc0000"), "nazionale": ("Regate nazionali e d'area", "#0e60c6"),
-        "club": ("Regate di club", "#2e8b6e"), "veleggiata": ("Veleggiate", "#d99a00"), "epoca": ("Vele d'epoca", "#8a5a2b")}
+# gruppi, nomi e colori si leggono da app.js, cosi' restano uguali a quelli del calendario
+TIPI = {k: (nome, colore) for k, nome, colore in
+        re.findall(r'\{ k: "([^"]+)", t: "([^"]+)", c: "([^"]+)"', (QUI / "app.js").read_text(encoding="utf-8"))}
 RRS = "https://www.racingrulesofsailing.org"
 A_MANO = ["index.html", "regolamento.html", "privacy.html"]
 e = lambda s: escape(str(s or ""), quote=True)
@@ -134,8 +134,9 @@ def evento(r):
 def scheda(r):
     voci = [(f"Date {ANNO}", testo_date(r["date"]) if r["confermata"] else "Da confermare"),
             ("Edizione 2026", testo_date(r["date2026"])), ("Porto", dove(r)), ("Mare", r["mare"]),
-            ("Tipo", TIPI[r["tipo"]][0] + (f" ({r['categoria']})" if r["categoria"] else "")),
+            ("Tipo", TIPI[r["tipo"]][0] + (f" ({r['dettaglio']})" if r.get("dettaglio") else "")),
             ("Distanza", r["distanza"] or "Non indicata"),
+            ("Coeff. Classificazza", str(r["coeff"]).removesuffix(".0").replace(".", ",")),
             ("Equipaggio", "Prevista la classe double handed (X2)" if r["x2"] else ""), ("Organizza", r["organizza"])]
     tab = "".join(f'<tr><th scope="row">{k}</th><td>{e(v)}</td></tr>' for k, v in voci if v)
     corpo = [f"  <h1>{e(con_anno(r))}</h1>",
@@ -200,7 +201,7 @@ def domande():
           (f"Quando si corrono Barcolana, Giraglia e 151 Miglia nel {ANNO}?", lista(noti) + "".join(f"<p>{lega(r)}: {e(provenienza(r)[0].lower() + provenienza(r)[1:])}</p>" for r in noti if r["fonte"])),
           ("Quali sono le regate più lunghe?", f"<p>Quelle di almeno 150 miglia, dalla più lunga:</p>{lista(lunghe)}"),
           ("Quali regate si possono fare in due (X2)?", f"<p>Nel calendario {sum(r['x2'] for r in R)} eventi prevedono la classe double handed, cioè due persone a bordo. Nel calendario c'è un filtro apposta.</p>"),
-          ("Quante veleggiate ci sono?", f"<p>{n('veleggiata')}. Le altre voci sono {n('offshore')} regate d'altura e offshore, {n('nazionale')} nazionali e d'area, {n('club')} di club e {n('epoca')} di vele d'epoca.</p>"),
+          ("Quante veleggiate ci sono?", f"<p>{n('veleggiata')}. Tutti gli eventi, per tipo:</p><ul>" + "".join(f"<li>{e(nome)}: {n(k)}</li>" for k, (nome, _) in TIPI.items() if n(k)) + "</ul>"),
           ("In quali regioni si corre?", "<ul>" + "".join(f"<li>{e(g)}: {sum(r['regione'] == g for r in R)}</li>" for g in per_regione) + "</ul>"),
           ("Da dove vengono le date?", "<p>Dai siti ufficiali dei circoli e dai calendari FIV e UVAI. Quando la data non viene dall'organizzatore, la pagina della regata lo dice. Prima di partire controlla sempre il bando.</p>"),
           ("Che cosa resta fuori?", "<p>Le derive, gli Optimist e le regate riservate a una sola classe.</p>"),
