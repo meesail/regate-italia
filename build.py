@@ -154,6 +154,7 @@ ID_FISSI = {
     "Aeolian Cup": "eolian-cup",
     "Ionio e Isole Sicilia e Sardegna": "isole-sicilia-e-sardegna",
     "Fiumicino - Giannutri - Fiumicino": "fiumicino-giannutri",
+    "Italian Cup - Camp. d'Area Alto Adriatico": "italian-cup",
 }
 
 
