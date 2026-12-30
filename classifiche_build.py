@@ -15,7 +15,7 @@ ANNO = 2026                     # stagione dei risultati: l'adesivo si vince dal
 MINIMO = 10                     # con meno barche nella classe i punti si dimezzano
 PRIMO = 10                      # punti del primo di classe, poi uno in meno per ogni posto, mai meno di 1
 ADESIVO = 100                   # punti per avere l'adesivo
-EPOCA = "Regate classiche AIVE"  # categoria del foglio che va nella classifica vele d'epoca
+EPOCA = "epoca"  # gruppo di regate.js (colonna Categoria del foglio) che va nella classifica vele d'epoca
 # stessa barca scritta in modi diversi nelle classifiche (nome già ripulito -> nome unico)
 STESSO_NOME = {"PALAYATYCHE": "PALAIATYCHE", "PARVASIDERA": "PARVADISERA"}
 
@@ -54,7 +54,7 @@ def main():
 
     elenco, barche, nomi = [], {}, defaultdict(Counter)
     for k, r in sorted(dati.items(), key=lambda kv: kv[1]["data"]):
-        epoca, coeff = regate[k]["categoria"] == EPOCA, regate[k]["coeff"]
+        epoca, coeff = regate[k]["tipo"] == EPOCA, regate[k]["coeff"]
         r = {"id": k, **r, "epoca": epoca, "coeff": coeff}
         migliori = {}
         for g in r["gruppi"]:

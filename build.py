@@ -1,7 +1,7 @@
 """Genera regate.js (dati pubblici del sito) dal foglio "Calendario regate".
 
 Ingresso (in data/):
-  foglio-valori.json  risultato di get_values  calendario!A1:Q (tutte le righe)
+  foglio-valori.json  risultato di get_values  calendario!A1:P (tutte le righe)
   foglio-link.json    risultato di get_spreadsheet, colonna "Link Ufficiale" (M, da M2 in giu': hyperlink)
 Uscita:
   regate.js           window.REGATE = [...]  (solo campi pubblici)
@@ -9,7 +9,7 @@ Uscita:
 Le colonne si riconoscono dal titolo nella prima riga, non dalla posizione.
 Escluse di proposito: Note e Partecipazioni.
 Coefficiente: dal 25/12/2026 e' la colonna "Coefficiente sito" del foglio, che Michele modifica a mano.
-"Categoria" (F) contiene il gruppo, "Dettaglio categoria" (Q) la riga piccola sotto il gruppo nella scheda.
+"Categoria" (F) contiene il gruppo della scheda.
 Il coefficiente dal 27/12/2026 sta in H, accanto a "Coefficiente" (G, FIV/UVAI), che non si usa piu'. Se la cella e' vuota vale la regola di base:
 veleggiata 1, regata a bastone 2, altura <50 mn 2,5, 50-99 3, 100-199 4, da 200 in su 5.
 Le date 2027 non si deducono mai: se "Data prevista 2027" e' vuota la regata e' "da confermare".
@@ -123,23 +123,28 @@ def organizzatore(testo):
     return t if any(k in t.lower() for k in PAROLE_CIRCOLO) else ""
 
 
-# equipaggi ammessi, dove nome e dettaglio del foglio non bastano
+# equipaggi ammessi, dove il nome e "Double Handed" del foglio non bastano
 EQUIPAGGI_FIX = {
     "Roma / Riva per Tutti": ["X1", "X2", "Xtutti"],  # dal 2027 Roma Sailing Week: Roma per Uno, per Due, per Tutti
     "Regata Accademia Navale - RAN 630": ["X1", "X2", "Xtutti"],  # nel 2026 anche solitari in classe IRC
     "Carthago Dilecta Est": ["X1", "X2", "Xtutti"],  # bandi 2026 distinti per X1 e per X2/equipaggio
     "Trofeo Miramare": ["X2"],  # bando 2026: solo ORC Double Handed
     "Trofeo Rosa dei Venti (NARC)": ["X2"],  # circuito Solo 2, equipaggio di due persone
+    "Lei & Lui - Tino x2": ["X2"],  # da qui in giu': in coppia
+    "Noi Due": ["X2"],
+    "25x2 - Trofeo Cian": ["X2"],
+    "Io & Te - Un uomo e una donna in vela": ["X2"],
+    "Veleggiata Lei e Lui": ["X2"],
 }
 
 
-def equipaggi(nome, dettaglio, x2):
+def equipaggi(nome, x2):
     if nome in EQUIPAGGI_FIX:
         return EQUIPAGGI_FIX[nome]
-    n, c = nome.lower(), dettaglio.lower()
-    if "solitario" in n or "solitario" in c or n.startswith("alone around"):
+    n = nome.lower()
+    if "solitario" in n or n.startswith("alone around"):
         return ["X1"]
-    if n.startswith(("x2 ", "la x2 ")) or "in coppia" in c or "double handed trophy" in n:
+    if n.startswith(("x2 ", "la x2 ")) or "double handed trophy" in n:
         return ["X2"]
     return ["X2", "Xtutti"] if x2 else ["Xtutti"]
 
@@ -245,8 +250,7 @@ def distanza(t):
 
 # titoli delle colonne del foglio, nell'ordine usato in main()
 COLONNE = ["Regata / Evento", "Distanza NM", "Località", "Mare", "Double Handed", "Categoria", "Coefficiente",
-           "MESE", "Data Prevista 2026", "Data prevista 2027", "Note", "Link Ufficiale", "Coefficiente sito",
-           "Dettaglio categoria"]
+           "MESE", "Data Prevista 2026", "Data prevista 2027", "Note", "Link Ufficiale", "Coefficiente sito"]
 
 
 def main():
@@ -258,7 +262,7 @@ def main():
     posti = [titoli.index(c.lower()) for c in COLONNE]  # una colonna rinominata o tolta ferma tutto
     for i, r in enumerate(valori[1:]):
         r = [r[p] if p < len(r) else "" for p in posti]
-        sito, dettaglio = r[12], pulisci(r[13])
+        sito = r[12]
         nome = pulisci(r[0])
         if not nome:
             continue
@@ -292,10 +296,10 @@ def main():
             "luogo": luogo[0], "regione": luogo[1], "lon": luogo[2], "lat": luogo[3],
             "mare": pulisci(r[3]),
             "x2": r[4].strip().upper() == "TRUE",
-            "equipaggi": equipaggi(nome, dettaglio, r[4].strip().upper() == "TRUE"),
+            "equipaggi": equipaggi(nome, r[4].strip().upper() == "TRUE"),
             "coeff": coefficiente(tipo, nome, sito, nm),
             "tipo": tipo,
-            "categoria": dettaglio or pulisci(r[5]), "dettaglio": dettaglio,
+            "categoria": pulisci(r[5]),
             "mn": nm, "distanza": ntesto,
             "confermata": bool(d27),
             # data presa dal calendario di un altro circolo e non dall'organizzatore (nota "Fonte data: ...")
