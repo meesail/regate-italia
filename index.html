@@ -7,8 +7,8 @@
 <meta name="claude:search" content="Segnale di avviso: prototipo di sito pubblico con il calendario delle regate d'altura e delle veleggiate in Italia per la stagione 2027. Si cerca e si filtra per mare, regione, tipo e distanza, si vede ogni regata su una cartina dell'Italia in stile piatto e chiaro e si apre la scheda con date, sito ufficiale e link per il calendario. Stile da sito di club: blu notte, bianco, date in rosso, batimetriche sullo sfondo.">
 <meta name="description" content="Il calendario delle regate e veleggiate in Italia: date 2027, località, distanze e siti ufficiali dei circoli.">
 <link rel="preload" href="fonts/titillium-400-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="fonts.css?v=36">
-<link rel="stylesheet" href="style.css?v=36">
+<link rel="stylesheet" href="fonts.css?v=37">
+<link rel="stylesheet" href="style.css?v=37">
 </head>
 <body>
 <header class="barra">
@@ -96,6 +96,26 @@
   <div id="lista" class="lista"></div>
 </section>
 
+<section id="classificazza" class="barche" aria-labelledby="cl-t">
+  <div class="testata" data-filigrana="2027">
+    <h2 id="cl-t">Classificazza</h2>
+    <p class="motto">Hai speso più in vele che in mutuo. Tutto per un adesivo sbrilluccicoso.</p>
+  </div>
+  <div class="classifica">
+    <p>Contano le regate dal 1° gennaio al 24 ottobre 2027. La classifica comparirà qui con i primi risultati della stagione.</p>
+    <p>In ogni regata il primo di classe prende 10 punti, il secondo 9 e così via. Dal decimo in poi si prende 1 punto. I punti si moltiplicano per il coefficiente della regata e si dimezzano nelle classi con meno di 10 barche. Da 100 punti in su si vince l'adesivo.</p>
+    <p>È una classifica per gioco, non ufficiale. <a href="regolamento.html">Leggi il regolamento</a></p>
+    <h3>La prova con i risultati 2026</h3>
+    <p>Così sarebbe andata nel 2026 con le stesse regole, nelle 32 regate di cui abbiamo la classifica completa. Chi ha corso altrove può risultare più indietro. Questa prova non dà diritto all'adesivo.</p>
+    <div class="segmenti" role="radiogroup" aria-label="Prova 2026">
+      <label><input type="radio" name="cl" value="altura" checked><span>Altura</span></label>
+      <label><input type="radio" name="cl" value="epoca"><span>Vele d'epoca e classiche</span></label>
+    </div>
+    <ol id="cl-lista" class="cl-lista"></ol>
+    <button type="button" id="cl-tutte" class="testo">Mostra tutte</button>
+  </div>
+</section>
+
 <section id="barche" class="barche" aria-labelledby="ba-t">
   <div class="testata" data-filigrana="2026">
     <h2 id="ba-t">Cerca una barca</h2>
@@ -107,22 +127,6 @@
     <p class="suggerite" id="suggerite"></p>
   </div>
   <div id="esiti-barca" class="esiti" aria-live="polite"></div>
-
-  <div class="classifica" id="classificazza">
-    <h3>Classificazza 2027</h3>
-    <p class="motto">Hai speso più in vele che in mutuo. Tutto per un adesivo sbrilluccicoso.</p>
-    <p>Contano le regate dal 1° gennaio al 24 ottobre 2027. La classifica comparirà qui con i primi risultati della stagione.</p>
-    <p>In ogni regata il primo di classe prende 10 punti, il secondo 9 e così via. Dal decimo in poi si prende 1 punto. I punti si moltiplicano per il coefficiente della regata e si dimezzano nelle classi con meno di 10 barche. Da 100 punti in su si vince l'adesivo.</p>
-    <p>È una classifica per gioco, non ufficiale. <a href="regolamento.html">Leggi il regolamento</a></p>
-    <h4>La prova con i risultati 2026</h4>
-    <p>Così sarebbe andata nel 2026 con le stesse regole, nelle 32 regate di cui abbiamo la classifica completa. Chi ha corso altrove può risultare più indietro. Questa prova non dà diritto all'adesivo.</p>
-    <div class="segmenti" role="radiogroup" aria-label="Prova 2026">
-      <label><input type="radio" name="cl" value="altura" checked><span>Altura</span></label>
-      <label><input type="radio" name="cl" value="epoca"><span>Vele d'epoca e classiche</span></label>
-    </div>
-    <ol id="cl-lista" class="cl-lista"></ol>
-    <button type="button" id="cl-tutte" class="testo">Mostra tutte</button>
-  </div>
 </section>
 
 <section id="segnala" class="banda batimetria chiara" aria-labelledby="seg-t">
@@ -172,12 +176,12 @@
   <div id="sk"></div>
 </dialog>
 
-<script src="mappa.js?v=36"></script>
-<script src="regate.js?v=36"></script>
-<script src="risultati.js?v=36"></script>
-<script src="app.js?v=36"></script>
-<script src="classifiche.js?v=36"></script>
-<script src="barche.js?v=36"></script>
+<script src="mappa.js?v=37"></script>
+<script src="regate.js?v=37"></script>
+<script src="risultati.js?v=37"></script>
+<script src="app.js?v=37"></script>
+<script src="classifiche.js?v=37"></script>
+<script src="barche.js?v=37"></script>
 <script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "3a9c0d5fcc32430bba62f5cd631ffbe4"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
