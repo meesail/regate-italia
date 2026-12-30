@@ -1,7 +1,8 @@
-"""Costruisce classifiche.js: ricerca per barca e classifica di prova.
+"""Costruisce classifiche.js: ricerca per barca e Classificazza.
 
 Uso: python classifiche_build.py        (dopo build.py, che aggiorna i coefficienti in regate.js)
-- Le classifiche ufficiali 2026 (racingrulesofsailing.org) sono trascritte in classifiche/2026.json.
+- Le classifiche ufficiali (racingrulesofsailing.org) sono trascritte in classifiche/ANNO.json, un file per anno.
+- La ricerca usa le regate dell'anno ANNO, i punti solo quelle dal 1° gennaio al 24 ottobre.
 - I coefficienti sono quelli della colonna "Coefficiente sito" del foglio, letti da regate.js.
 Punti: 10 al primo di classe, 9 al secondo e così via, 1 dal decimo in poi, per il coefficiente.
 Con meno di 10 barche nella classe i punti si dimezzano. Niente a chi non parte, si ritira o è squalificato.
@@ -11,7 +12,8 @@ import datetime, json, re, pathlib, unicodedata
 from collections import Counter, defaultdict
 
 QUI = pathlib.Path(__file__).parent
-ANNO = 2026                     # stagione dei risultati: l'adesivo si vince dal 2027
+ANNO = 2027                     # stagione della Classificazza
+FINE = "10-24"                  # ultimo giorno della stagione (mese-giorno)
 MINIMO = 10                     # con meno barche nella classe i punti si dimezzano
 PRIMO = 10                      # punti del primo di classe, poi uno in meno per ogni posto, mai meno di 1
 ADESIVO = 100                   # punti per avere l'adesivo
@@ -47,13 +49,14 @@ def punti(coeff, pos, n, stato):
 def main():
     regate = {r["id"]: r for r in json.loads(re.search(
         r"window\.REGATE = (\[.*\])", (QUI / "regate.js").read_text(encoding="utf-8"), re.S).group(1))}
-    dati = json.loads((QUI / "classifiche" / "2026.json").read_text(encoding="utf-8"))["regate"]
-    mancano = [k for k in dati if k not in regate]
+    dati = [kv for f in sorted((QUI / "classifiche").glob("20[0-9][0-9].json"))
+            for kv in json.loads(f.read_text(encoding="utf-8"))["regate"].items() if kv[1]["data"].startswith(str(ANNO))]
+    mancano = [k for k, _ in dati if k not in regate]
     if mancano:
         raise SystemExit(f"regate non presenti in regate.js: {mancano}")
 
     elenco, barche, nomi = [], {}, defaultdict(Counter)
-    for k, r in sorted(dati.items(), key=lambda kv: kv[1]["data"]):
+    for k, r in sorted(dati, key=lambda kv: kv[1]["data"]):
         epoca, coeff = regate[k]["tipo"] == EPOCA, regate[k]["coeff"]
         r = {"id": k, **r, "epoca": epoca, "coeff": coeff}
         migliori = {}
@@ -67,6 +70,8 @@ def main():
                 pt = punti(coeff, pos, n, stato)
                 if ch not in migliori or pt > migliori[ch][0]:
                     migliori[ch] = (pt, None if stato else pos, n)
+        if not f"{ANNO}-01-01" <= r["data"] <= f"{ANNO}-{FINE}":
+            migliori = {}            # fuori stagione: solo nella ricerca
         for ch, (pt, pos, n) in migliori.items():
             b = barche.setdefault((epoca, ch), {"chiave": ch, "punti": 0, "regate": []})
             b["punti"] = round(b["punti"] + pt, 2)

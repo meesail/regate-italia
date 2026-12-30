@@ -333,33 +333,36 @@
 <!-- /statico:elenco --></div>
 </section>
 
-<section id="barche" class="barche" aria-labelledby="ba-t">
-  <div class="testata" data-filigrana="2026">
-    <h2 id="ba-t">Cerca una barca</h2>
-    <p>Le classifiche 2026 pubblicate su racingrulesofsailing.org, per ora di 32 regate. Scrivi il nome della barca o il numero velico.</p>
+<section id="classificazza" class="barche" aria-labelledby="cl-t">
+  <div class="testata" data-filigrana="2027">
+    <h2 id="cl-t">Classificazza</h2>
+    <p class="motto">Hai speso più in vele che in mutuo. Tutto per un adesivo sbrilluccicoso.</p>
   </div>
-  <div class="cerca">
+  <div class="classifica">
+    <p id="cl-vuota" class="vuoto">Ancora nessun risultato 2027. Qui compariranno le prime 10 barche, appena escono le classifiche delle prime regate.</p>
+    <div id="cl-tipo" class="segmenti" role="radiogroup" aria-label="Classifica" hidden>
+      <label><input type="radio" name="cl" value="altura" checked><span>Altura</span></label>
+      <label><input type="radio" name="cl" value="epoca"><span>Vele d'epoca e classiche</span></label>
+    </div>
+    <ol id="cl-lista" class="cl-lista"></ol>
+    <button type="button" id="cl-tutte" class="testo" hidden>Mostra tutte</button>
+    <p>Contano le regate dal 1° gennaio al 24 ottobre 2027. In ogni regata il primo di classe prende 10 punti, il secondo 9 e così via. Dal decimo in poi si prende 1 punto. I punti si moltiplicano per il coefficiente della regata e si dimezzano nelle classi con meno di 10 barche. Da 100 punti in su si vince l'adesivo.</p>
+    <p>È una classifica per gioco, non ufficiale. <a href="regolamento.html">Leggi il regolamento</a></p>
+  </div>
+</section>
+
+<section id="barche" class="barche" aria-labelledby="ba-t">
+  <div class="testata">
+    <h2 id="ba-t">Cerca una barca</h2>
+    <p>Tutti i risultati 2027 di una barca, regata per regata, dalle classifiche ufficiali su racingrulesofsailing.org.</p>
+  </div>
+  <p id="barche-vuota" class="vuoto">Ancora nessun risultato 2027. Potrai cercare per nome o numero velico appena escono le classifiche delle prime regate.</p>
+  <div class="cerca" id="barche-cerca" hidden>
     <label class="campo" for="cerca-barca"><span>Barca o numero velico</span></label>
     <input id="cerca-barca" type="search" autocomplete="off" spellcheck="false" placeholder="Per esempio Ciao Pais o ITA 909">
     <p class="suggerite" id="suggerite"></p>
   </div>
   <div id="esiti-barca" class="esiti" aria-live="polite"></div>
-
-  <div class="classifica" id="classificazza">
-    <h3>Classificazza 2027</h3>
-    <p class="motto">Hai speso più in vele che in mutuo. Tutto per un adesivo sbrilluccicoso.</p>
-    <p>Contano le regate dal 1° gennaio al 24 ottobre 2027. La classifica comparirà qui con i primi risultati della stagione.</p>
-    <p>In ogni regata il primo di classe prende 10 punti, il secondo 9 e così via. Dal decimo in poi si prende 1 punto. I punti si moltiplicano per il coefficiente della regata e si dimezzano nelle classi con meno di 10 barche. Da 100 punti in su si vince l'adesivo.</p>
-    <p>È una classifica per gioco, non ufficiale. <a href="regolamento.html">Leggi il regolamento</a></p>
-    <h4>La prova con i risultati 2026</h4>
-    <p>Così sarebbe andata nel 2026 con le stesse regole, nelle 32 regate di cui abbiamo la classifica completa. Chi ha corso altrove può risultare più indietro. Questa prova non dà diritto all'adesivo.</p>
-    <div class="segmenti" role="radiogroup" aria-label="Prova 2026">
-      <label><input type="radio" name="cl" value="altura" checked><span>Altura</span></label>
-      <label><input type="radio" name="cl" value="epoca"><span>Vele d'epoca e classiche</span></label>
-    </div>
-    <ol id="cl-lista" class="cl-lista"></ol>
-    <button type="button" id="cl-tutte" class="testo">Mostra tutte</button>
-  </div>
 </section>
 
 <section id="segnala" class="banda batimetria chiara" aria-labelledby="seg-t">
@@ -389,8 +392,7 @@
     <p class="esito" id="n-esito" role="status"></p>
   </form>
   <div>
-    <h2 id="nl-t">Le date nuove, una volta al mese</h2>
-    <p>Ti scriviamo quando i circoli confermano le date e quando aprono le iscrizioni. Niente altro.</p>
+    <h2 id="nl-t">Newsletter in preparazione</h2>
   </div>
 </section>
 </main>

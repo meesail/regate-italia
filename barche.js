@@ -1,4 +1,4 @@
-// Ricerca per barca e classifica di prova, dai dati di classifiche.js.
+// Ricerca per barca e Classificazza della stagione, dai dati di classifiche.js.
 (() => {
   const D = window.CLASSIFICHE;
   if (!D) return;
@@ -35,6 +35,8 @@
       <a href="${doc(x.g.doc || x.r.doc)}" target="_blank" rel="noopener">Classifica ufficiale<span class="nascosto"> di ${esc(x.r.titolo)} (PDF)</span></a>
     </li>`).join("")}</ul></article>`;
 
+  $("barche-vuota").hidden = tutte.length > 0;
+  $("barche-cerca").hidden = !tutte.length;
   const campo = $("cerca-barca"), esiti = $("esiti-barca");
   const cerca = () => {
     const q = norma(campo.value);
@@ -53,11 +55,14 @@
     .map(b => `<button type="button" class="testo" data-barca="${esc(b.nome)}">${esc(b.nome)}</button>`).join(", ");
   $("suggerite").addEventListener("click", e => { const t = e.target.closest("[data-barca]"); if (t) vai(t.dataset.barca); });
 
-  // Classificazza (classifica di prova)
+  // Classificazza
   const num = n => n.toLocaleString("it-IT", { maximumFractionDigits: 2 });
   const STELLA = `<span class="adesivo"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M12 0l3 9 9 3-9 3-3 9-3-9-9-3 9-3z"/></svg>Adesivo</span>`;
   let quale = "altura", aperta = false;
   const lista = $("cl-lista"), bottone = $("cl-tutte");
+  const vuota = !Object.values(D.classifica).some(c => c.some(b => b.punti > 0));
+  $("cl-vuota").hidden = !vuota;
+  $("cl-tipo").hidden = vuota;
   const disegna = () => {
     const v = D.classifica[quale].filter(b => b.punti > 0);
     let pos = 0, prec = null;
@@ -66,7 +71,7 @@
       if (!aperta && i >= 10) return "";
       const reg = b.regate.map(([id, p, n, pt]) => `${REG[id].titolo.replace(/ \(.*\)/, "")}: ${p ? `${p}ª su ${n}` : "non partita o ritirata"}, ${pt === 1 ? "1 punto" : `${num(pt)} punti`}`).join("; ");
       return `<li><span class="pos">${pos}</span>
-        <span class="nome"><button type="button" class="testo" data-barca="${esc(b.barca)}">${esc(b.barca)}</button><small>${esc(b.velico)}${b.velico ? ", " : ""}${b.regate.length === 1 ? "1 regata" : `${b.regate.length} regate`}</small>${D.anno >= 2027 && b.punti >= D.adesivo ? STELLA : ""}</span>
+        <span class="nome"><button type="button" class="testo" data-barca="${esc(b.barca)}">${esc(b.barca)}</button><small>${esc(b.velico)}${b.velico ? ", " : ""}${b.regate.length === 1 ? "1 regata" : `${b.regate.length} regate`}</small>${b.punti >= D.adesivo ? STELLA : ""}</span>
         <span class="punti" title="${esc(reg)}">${num(b.punti)}<small> ${b.punti === 1 ? "punto" : "punti"}</small></span></li>`;
     }).join("");
     bottone.hidden = v.length <= 10;
