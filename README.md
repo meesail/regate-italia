@@ -18,13 +18,11 @@ Indirizzo: https://regate.michelelonghi.it (GitHub Pages, file `CNAME`).
 - Documenti ufficiali (bando, istruzioni, classifica) su Racing Rules of Sailing: `documenti.json` (id evento e id dei documenti, edizione 2026). Lo stesso `python risultati_build.py` li mette in `risultati.js`. Il sito RRS blocca le richieste troppo fitte (errore 403): cercare a piccoli gruppi.
 
 ## Ricerca per barca e Classificazza
-- La stagione della Classificazza è 2027, dal 1° gennaio al 24 ottobre. La classifica 2026 è solo una prova e non dà adesivi. Regolamento: `regolamento.html`.
-- "Classificazza" è il nome della classifica di prova.
-- Sorgente: `classifiche/2026.json`, le classifiche ufficiali di racingrulesofsailing.org trascritte (regata, documento, classi, righe).
+- La stagione della Classificazza è 2027, dal 1° gennaio al 24 ottobre. Anche la ricerca per barca usa solo il 2027. Regolamento: `regolamento.html`.
+- Sorgente: `classifiche/2027.json`, da creare con i primi risultati (`2026.json` resta come archivio e non va nel sito): le classifiche ufficiali di racingrulesofsailing.org trascritte (regata, documento, classi, righe).
 - Dopo una modifica, o quando cambiano i coefficienti nel foglio: prima `python build.py`, poi `python classifiche_build.py`, e alza il `?v=N` in index.html.
 - I punti usano la colonna "Coefficiente sito" del foglio. Il primo di classe prende 10 punti, il secondo 9 e così via, 1 dal decimo in poi, per il coefficiente. Con meno di 10 barche nella classe i punti si dimezzano. La soglia dell'adesivo è `ADESIVO` in `classifiche_build.py`, ed è scritta a mano anche in index.html.
 - Nell'altura una barca si riconosce da nazione e numero velico, nelle vele d'epoca dal nome.
-- Il numero delle regate è scritto a mano in due frasi di index.html.
 
 ## Statistiche delle visite
 - Cloudflare Web Analytics: lo script sta prima di `</body>` in `index.html`, `privacy.html` e `regolamento.html`. Ogni pagina nuova deve averlo.
