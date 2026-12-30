@@ -210,6 +210,11 @@ button.testo{background:none;border:0;color:var(--notte);text-decoration:underli
 .barca li a{font-size:14px;color:var(--mare)}
 #classificazza{padding-bottom:0}
 .classifica{display:flow-root;max-width:960px;margin:8px auto 0}
+.foto-adesivo{display:block;width:min(240px,62vw);height:auto;margin:20px auto 0;filter:drop-shadow(0 4px 7px rgba(19,48,74,.28))}
+.cl-regole{display:grid;grid-template-columns:minmax(0,1fr) 240px;gap:24px 64px;align-items:center;margin-top:24px}
+.cl-regole .foto-adesivo{margin:0 auto}
+.cl-regole p{max-width:70ch;margin:10px 0 18px}
+@media(max-width:760px){.cl-regole{grid-template-columns:minmax(0,1fr)}}
 .classifica>p{max-width:70ch;margin:10px 0 18px}
 .barche [hidden]{display:none}
 .barche .vuoto{max-width:960px;border-block:1px solid var(--riga);margin:16px auto 24px;padding:32px 0;color:var(--notte)}
