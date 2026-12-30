@@ -4,14 +4,22 @@
   const $ = id => document.getElementById(id);
   const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const MESI = ["gennaio","febbraio","marzo","aprile","maggio","giugno","luglio","agosto","settembre","ottobre","novembre","dicembre"];
+  // n: raggruppamenti del calendario nazionale (Normativa altura FIV-UVAI 2027, pagine 26-27), stessi titoli e stesso ordine
   const TIPI = [
-    { k: "offshore", t: "Altura e offshore", c: "#bc0000" },
-    { k: "nazionale", t: "Regate nazionali e d'area", c: "#0e60c6" },
+    { k: "continentali", t: "Campionati Continentali in Italia", c: "#0e60c6", n: 1 },
+    { k: "italiani", t: "Campionati Italiani d'Altura", c: "#0e60c6", n: 1 },
+    { k: "area", t: "Campionati Nazionali d'Area", c: "#0e60c6", n: 1 },
+    { k: "area-minialtura", t: "Campionati Nazionali d'Area di Minialtura", c: "#0e60c6", n: 1 },
+    { k: "inshore", t: "Altre Regate Nazionali Inshore", c: "#0e60c6", n: 1 },
+    { k: "coppa-italia", t: "Coppa Italia UVAI", c: "#0e60c6", n: 1 },
+    { k: "italiano-offshore", t: "Campionato Italiano Offshore", c: "#bc0000", n: 1 },
+    { k: "offshore", t: "Altre Regate Nazionali Offshore", c: "#bc0000", n: 1 },
+    { k: "altre", t: "Altre regate d'altura e open", c: "#5f7482" },
     { k: "club", t: "Regate di club", c: "#2e8b6e" },
     { k: "veleggiata", t: "Veleggiate", c: "#d99a00" },
     { k: "epoca", t: "Vele d'epoca", c: "#8a5a2b" },
   ];
-  const tipoDi = k => TIPI.find(t => t.k === k) || TIPI[1];
+  const tipoDi = k => TIPI.find(t => t.k === k) || TIPI.find(t => t.k === "altre");
   const giorno = iso => { const [y, m, d] = iso.split("-").map(Number); return new Date(y, m - 1, d); };
   const oggi = (() => { const d = new Date(); d.setHours(0, 0, 0, 0); return d; })();
 
@@ -47,10 +55,12 @@
 
   // ---- filtri
   const stato = { q: "", tipi: new Set(), mare: "", regione: "", dist: "", conf: false, x2: false, ris: false, luogo: "" };
-  $("tipi").innerHTML = TIPI.map(t => {
+  const chip = t => {
     const n = R.filter(r => r.tipo === t.k).length;
     return `<label class="chip"><input type="checkbox" id="t-${t.k}" value="${t.k}"><span style="--c:${t.c}"><i></i>${esc(t.t)} (${n})</span></label>`;
-  }).join("");
+  };
+  $("tipi-naz").innerHTML = TIPI.filter(t => t.n).map(chip).join("");
+  $("tipi-altri").innerHTML = TIPI.filter(t => !t.n).map(chip).join("");
   const regioni = [...new Set(R.map(r => r.regione))].sort((a, b) => a.localeCompare(b, "it"));
   $("regione").insertAdjacentHTML("beforeend", regioni.map(g => `<option>${esc(g)}</option>`).join(""));
 
@@ -86,7 +96,7 @@
     stato.x2 = $("x2").checked;
     stato.ris = $("ris").checked;
     disegna();
-    try { localStorage.setItem("regate-filtri", JSON.stringify({ ...stato, tipi: [...stato.tipi], q: "" })); } catch (e) {}
+    try { localStorage.setItem("regate-filtri", JSON.stringify({ ...stato, tipi: [...stato.tipi], gruppi: 2027, q: "" })); } catch (e) {}
   };
 
   // ---- lista
@@ -249,7 +259,7 @@
       ["Edizione 2026", r.date2026.length ? esc(testoDate(r.date2026)) : ""],
       ["Porto", `${esc(r.luogo)}, ${esc(r.regione)}`],
       ["Mare", esc(r.mare)],
-      ["Tipo", esc(t.t) + (r.categoria ? `<br><small>${esc(r.categoria)}</small>` : "")],
+      ["Tipo", esc(t.t) + (r.dettaglio ? `<br><small>${esc(r.dettaglio)}</small>` : "")],
       ["Distanza", r.distanza ? esc(r.distanza) : "Non indicata"],
       ["Equipaggio", r.x2 ? "Prevista la classe double handed (X2)" : ""],
       ["Organizza", esc(r.organizza)],
@@ -291,10 +301,11 @@
 
   // ---- eventi
   $("filtri").addEventListener("change", leggi);
+  $("gruppi").addEventListener("change", leggi);
   $("filtri").addEventListener("submit", e => e.preventDefault());
   $("q").addEventListener("input", leggi);
   const azzera = () => {
-    $("filtri").reset(); $("q").value = ""; stato.luogo = ""; leggi();
+    $("filtri").reset(); TIPI.forEach(t => { $("t-" + t.k).checked = false; }); $("q").value = ""; stato.luogo = ""; leggi();
   };
   $("azzera").addEventListener("click", azzera);
   $("luogo-attivo").addEventListener("click", e => { if (e.target.id === "via-luogo") { stato.luogo = ""; disegna(); } });
@@ -351,7 +362,7 @@
   try {
     const s = JSON.parse(localStorage.getItem("regate-filtri") || "null");
     if (s) {
-      (s.tipi || []).forEach(k => { const el = $("t-" + k); if (el) el.checked = true; });
+      (s.gruppi === 2027 ? s.tipi || [] : []).forEach(k => { const el = $("t-" + k); if (el) el.checked = true; });
       const m = document.querySelector(`input[name="mare"][value="${CSS.escape(s.mare || "")}"]`); if (m) m.checked = true;
       if (regioni.includes(s.regione)) $("regione").value = s.regione;
       $("dist").value = s.dist || ""; $("conf").checked = !!s.conf; $("x2").checked = !!s.x2; $("ris").checked = !!s.ris;

@@ -108,7 +108,8 @@ button,input,select{font:inherit;font-size:16px}
 fieldset{border:0;margin:0;padding:0}
 legend,.campo span{font-size:14px;color:var(--grigio);margin-bottom:4px;padding:0}
 .campo span{display:block}
-#tipi,.segmenti{display:flex;flex-wrap:wrap;gap:6px}
+.gruppi{display:grid;gap:16px;padding:20px 0 0}
+.chips,.segmenti{display:flex;flex-wrap:wrap;gap:6px}
 .chip,.segmenti label{position:relative}
 .chip input,.segmenti input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
 .chip span,.segmenti span{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border:1px solid var(--riga);border-radius:2px;font-size:15px;cursor:pointer;white-space:nowrap;color:var(--testo)}
@@ -168,6 +169,8 @@ button.testo{background:none;border:0;color:var(--notte);text-decoration:underli
   .r{grid-template-columns:64px minmax(0,1fr)}
   .tessera{width:64px}
   .colonne{display:none}
+  .chip span{white-space:normal;line-height:1.25;padding:6px 12px}
+  .chip span i{flex:none}
   .c-eq{flex-direction:row}
   .r-tag{grid-column:2;grid-template-columns:auto auto 1fr;justify-items:start}
   .c-mn{flex-direction:row;gap:8px;align-items:baseline;justify-self:end}

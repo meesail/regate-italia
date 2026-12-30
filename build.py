@@ -185,6 +185,45 @@ def categoria(cat):
     return cat
 
 
+# raggruppamenti del calendario nazionale: Normativa altura FIV-UVAI 2027, pagine 26-27 (id delle schede)
+# chi non e' in questo elenco va in "altre", "club", "veleggiata" o "epoca"
+NORMATIVA = {
+    "continentali": "campionato-del-mediterraneo-orc",
+    "italiani": "campionato-italiano-assoluto-e-double-handed campionato-italiano-minialtura",
+    "area": "camp-d-area-alto-tirreno-e-ligure camp-d-area-medio-e-basso-tirreno isole-sicilia-e-sardegna"
+            " camp-d-area-medio-e-basso-adriatico italian-cup",
+    "area-minialtura": "camp-d-area-del-tirreno-minialtura camp-d-area-adriatico-minialtura",
+    "inshore": "genova-sailing-week trofeo-porti-imperiali pasquavela regata-dei-due-golfi-narc eolian-cup"
+               " settimana-velica-int-narc",
+    "coppa-italia": "coppa-italia-di-vela-d-altura",
+    "italiano-offshore": "roma-riva-per-tutti est-105 la-lunga-bolina regata-accademia-navale-ran-630 la-duecento"
+                         " coppa-regina-dei-paesi-bassi regata-dei-tre-golfi 151-miglia-cetilar la-cinquecento"
+                         " brindisi-corfu loro-piana-giraglia regata-della-galiola civitanova-sebenico"
+                         " regata-dei-cinque-fari palermo-montecarlo trieste-s-giovanni-in-pelago-trieste"
+                         " round-aeolian-race",
+    "offshore": "la-ottanta scheria-cup jonica-130 100-miglia-del-medio-tirreno brindisi-valona la-100-di-montecristo"
+                " fiumicino-giannutri rotta-dei-florio siracusa-malta carthago-dilecta-est rigasa regata-del-gargano"
+                " la-cinquanta",
+}
+GRUPPI = {i: g for g, ids in NORMATIVA.items() for i in ids.split()}
+# categorie del calendario nazionale: se la scheda non e' nella normativa 2027 non vanno mostrate come attuali
+CATEGORIE_UVAI = ("Altre Naz. Offshore", "Altre Regate Nazionali", "Camp. Nazionali d'Area", "Qualif. Camp. Italiano")
+
+
+def gruppo(s, cat, nome):
+    if s in GRUPPI:
+        return GRUPPI[s]
+    t = tipo(cat, nome)
+    return t if t in ("club", "veleggiata", "epoca") else "altre"
+
+
+def dettaglio(s, cat):
+    """riga piccola sotto il gruppo, nella scheda"""
+    if s in GRUPPI:
+        return "Alto Adriatico" if s == "italian-cup" else ""
+    return "Non è nel calendario nazionale FIV-UVAI 2027" if cat in CATEGORIE_UVAI else cat
+
+
 def pulisci(s):
     return re.sub(r"\s+", " ", s or "").strip()
 
@@ -289,8 +328,8 @@ def main():
             "x2": r[4].strip().upper() == "TRUE",
             "equipaggi": equipaggi(nome, r[5], r[4].strip().upper() == "TRUE"),
             "coeff": coefficiente(r[5], nome, sito, nm),
-            "tipo": tipo(r[5], nome),
-            "categoria": categoria(r[5]),
+            "tipo": gruppo(s, r[5], nome),
+            "categoria": categoria(r[5]), "dettaglio": dettaglio(s, categoria(r[5])),
             "mn": nm, "distanza": ntesto,
             "confermata": bool(d27),
             # data presa dal calendario di un altro circolo e non dall'organizzatore (nota "Fonte data: ...")
@@ -303,6 +342,9 @@ def main():
             "mese": m, "giorno": g,
             "url": url, "organizza": organizza,
         })
+    mancano = set(GRUPPI) - visti
+    if mancano:
+        raise SystemExit(f"regate della normativa non trovate nel foglio: {sorted(mancano)}")
     regate.sort(key=lambda x: (x["mese"], x["giorno"], x["nome"]))
     meta = {"controllo": CONTROLLO, "totale": len(regate),
             "confermate": sum(x["confermata"] for x in regate)}
