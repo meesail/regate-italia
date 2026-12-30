@@ -102,22 +102,20 @@
     <p class="motto">Hai speso più in vele che in mutuo. Tutto per un adesivo sbrilluccicoso.</p>
   </div>
   <div class="classifica">
-    <p>Contano le regate dal 1° gennaio al 24 ottobre 2027. La classifica comparirà qui con i primi risultati della stagione.</p>
-    <p>In ogni regata il primo di classe prende 10 punti, il secondo 9 e così via. Dal decimo in poi si prende 1 punto. I punti si moltiplicano per il coefficiente della regata e si dimezzano nelle classi con meno di 10 barche. Da 100 punti in su si vince l'adesivo.</p>
-    <p>È una classifica per gioco, non ufficiale. <a href="regolamento.html">Leggi il regolamento</a></p>
-    <h3>La prova con i risultati 2026</h3>
-    <p>Così sarebbe andata nel 2026 con le stesse regole, nelle 32 regate di cui abbiamo la classifica completa. Chi ha corso altrove può risultare più indietro. Questa prova non dà diritto all'adesivo.</p>
-    <div class="segmenti" role="radiogroup" aria-label="Prova 2026">
+    <p id="cl-vuota" class="vuoto">Ancora nessun risultato 2027. Qui compariranno le prime 10 barche, appena escono le classifiche delle prime regate.</p>
+    <div id="cl-tipo" class="segmenti" role="radiogroup" aria-label="Classifica" hidden>
       <label><input type="radio" name="cl" value="altura" checked><span>Altura</span></label>
       <label><input type="radio" name="cl" value="epoca"><span>Vele d'epoca e classiche</span></label>
     </div>
     <ol id="cl-lista" class="cl-lista"></ol>
-    <button type="button" id="cl-tutte" class="testo">Mostra tutte</button>
+    <button type="button" id="cl-tutte" class="testo" hidden>Mostra tutte</button>
+    <p>Contano le regate dal 1° gennaio al 24 ottobre 2027. In ogni regata il primo di classe prende 10 punti, il secondo 9 e così via. Dal decimo in poi si prende 1 punto. I punti si moltiplicano per il coefficiente della regata e si dimezzano nelle classi con meno di 10 barche. Da 100 punti in su si vince l'adesivo.</p>
+    <p>È una classifica per gioco, non ufficiale. <a href="regolamento.html">Leggi il regolamento</a></p>
   </div>
 </section>
 
 <section id="barche" class="barche" aria-labelledby="ba-t">
-  <div class="testata" data-filigrana="2026">
+  <div class="testata">
     <h2 id="ba-t">Cerca una barca</h2>
     <p>Le classifiche 2026 pubblicate su racingrulesofsailing.org, per ora di 32 regate. Scrivi il nome della barca o il numero velico.</p>
   </div>

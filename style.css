@@ -209,9 +209,10 @@ button.testo{background:none;border:0;color:var(--notte);text-decoration:underli
 .barca b.fuori{font-weight:400;color:var(--grigio)}
 .barca li a{font-size:14px;color:var(--mare)}
 #classificazza{padding-bottom:0}
-.classifica{max-width:960px;margin:8px auto 0}
+.classifica{display:flow-root;max-width:960px;margin:8px auto 0}
 .classifica>p{max-width:70ch;margin:10px 0 18px}
-.classifica h3{margin:36px 0 0;font-size:24px;font-weight:600;color:var(--notte)}
+.classifica [hidden]{display:none}
+.classifica .vuoto{max-width:none;border-block:1px solid var(--riga);margin:16px 0 24px;padding:32px 0;color:var(--notte)}
 .testata .motto{font-size:19px;color:var(--notte)}
 .adesivo{display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:600;color:var(--notte)}
 .adesivo svg{flex:none;fill:var(--rosso)}
