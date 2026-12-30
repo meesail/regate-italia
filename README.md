@@ -30,7 +30,7 @@ Indirizzo: https://regate.michelelonghi.it (GitHub Pages, file `CNAME`).
 - Molti crawler delle chat IA non eseguono JavaScript. `python pagine_build.py` scrive quindi i dati nell'HTML: elenco in `index.html`, una pagina per regata in `regate/`, `domande.html`, `sitemap.xml` e `robots.txt`.
 - Va lanciato per ultimo dopo ogni modifica dei dati, e dopo aver alzato il `?v=N` in index.html. Non modificare a mano i file che genera.
 - Gli indirizzi vengono da `CNAME`. Quando cambia il dominio: aggiorna `CNAME`, poi rilancia il programma.
-- Se una regata cambia nome nel foglio cambia anche l'indirizzo della sua pagina.
+- Se una regata cambia nome nel foglio, aggiungila a `ID_FISSI` in `build.py`: così l'indirizzo della sua pagina resta lo stesso.
 
 ## Statistiche delle visite
 - Cloudflare Web Analytics: lo script sta prima di `</body>` in `index.html`, `privacy.html` e `regolamento.html`. Ogni pagina nuova deve averlo.
