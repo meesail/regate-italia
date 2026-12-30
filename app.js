@@ -121,7 +121,7 @@
     const eq = r.equipaggi || (r.x2 ? ["X2", "Xtutti"] : ["Xtutti"]);
     const tags = `<div class="c-ris">${annoRis ? `<span class="tag ris">Risultati ${annoRis}</span>` : ""}</div>
       <div class="c-eq" aria-label="Equipaggi: ${esc(eq.join(", "))}">${eq.map(e => `<span class="tag">${esc(e)}</span>`).join("")}</div>
-      <div class="c-mn">${r.distanza ? `<b>${esc(r.distanza)}</b>` : `<b class="nd">miglia n.d.</b>`}<small>coeff. ${String(r.coeff ?? "").replace(".", ",")}</small></div>`;
+      <div class="c-mn">${r.distanza ? `<b>${esc(r.distanza)}</b>` : `<b class="nd">miglia n.d.</b>`}<small>coeff. Classificazza ${String(r.coeff ?? "").replace(".", ",")}</small></div>`;
     return `<li class="r${r.confermata && finita(r.date) ? " fatta" : ""}${annoRis ? " con-ris" : ""}" data-id="${esc(r.id)}">
       ${tessera(r)}
       <div><span class="r-cat" style="--c:${t.c}"><i></i>${esc(t.t)}</span>
@@ -261,6 +261,7 @@
       ["Mare", esc(r.mare)],
       ["Tipo", esc(t.t) + (r.dettaglio ? `<br><small>${esc(r.dettaglio)}</small>` : "")],
       ["Distanza", r.distanza ? esc(r.distanza) : "Non indicata"],
+      ["Coeff. Classificazza", String(r.coeff ?? "").replace(".", ",")],
       ["Equipaggio", r.x2 ? "Prevista la classe double handed (X2)" : ""],
       ["Organizza", esc(r.organizza)],
     ].filter(([, v]) => v).map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join("");
