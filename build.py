@@ -158,6 +158,14 @@ def equipaggi(nome, cat, x2):
     return ["X2", "Xtutti"] if x2 else ["Xtutti"]
 
 
+# regate rinominate: l'id resta quello vecchio, a cui sono legati risultati, documenti e link condivisi
+ID_FISSI = {
+    "Aeolian Cup": "eolian-cup",
+    "Ionio e Isole Sicilia e Sardegna": "isole-sicilia-e-sardegna",
+    "Fiumicino - Giannutri - Fiumicino": "fiumicino-giannutri",
+}
+
+
 def coefficiente(cat, nome, valore, mn):
     valore = pulisci(str(valore))
     if valore:
@@ -269,7 +277,7 @@ def main():
         else:
             m, g = mese(r[7]), 15
         nm, ntesto = distanza(r[1])
-        s = slug(nome)
+        s = ID_FISSI.get(nome) or slug(nome)
         while s in visti:
             s += "-2"
         visti.add(s)
