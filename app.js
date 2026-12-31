@@ -313,9 +313,28 @@
   };
   $("azzera").addEventListener("click", azzera);
   $("luogo-attivo").addEventListener("click", e => { if (e.target.id === "via-luogo") { stato.luogo = ""; disegna(); } });
-  for (const [f, out, msg] of [["f-segnala", "s-esito", "Versione di prova: la regata non è stata inviata. Nel sito vero arriverà alla redazione."], ["f-news", "n-esito", "Versione di prova: l'iscrizione non è stata registrata."]]) {
-    $(f).addEventListener("submit", e => { e.preventDefault(); $(out).textContent = msg; });
-  }
+  // I moduli passano da uno script Google che li manda per email alla redazione
+  const MODULI_URL = "https://script.google.com/macros/s/AKfycbwicKLtZicLcQImWFijgC9bRij_nrZWcqKWpWzP-WoPrXXUAKrudj0PGTVhSierNpDzsA/exec";
+  const modulo = (f, out, dati, grazie) => {
+    const bottone = $(f).querySelector("button[type=submit]");
+    $(f).addEventListener("submit", async e => {
+      e.preventDefault();
+      if (bottone.disabled) return;
+      bottone.disabled = true; $(out).textContent = "Invio in corso…";
+      try {
+        const r = await fetch(MODULI_URL, { method: "POST", body: new URLSearchParams(dati()), signal: AbortSignal.timeout(30000) });
+        if (!(await r.json()).ok) throw new Error("rifiutato");
+        $(f).reset(); $(out).textContent = grazie;
+      } catch {
+        $(out).textContent = "Invio non riuscito. Quello che hai scritto è ancora qui: riprova tra qualche minuto.";
+      } finally { bottone.disabled = false; }
+    });
+  };
+  const v = id => $(id).value.trim();
+  modulo("f-segnala", "s-esito", () => ({ modulo: "regata", nome: v("s-nome"), circolo: v("s-circolo"), porto: v("s-porto"), date: v("s-date"), sito: v("s-sito"), email: v("s-email"), azienda: v("s-azienda") }),
+    "Grazie, abbiamo ricevuto la regata.");
+  modulo("f-news", "n-esito", () => ({ modulo: "newsletter", nome: v("n-nome"), email: v("n-email"), consenso: $("n-consenso").checked ? "sì" : "", azienda: v("n-azienda") }),
+    "Grazie, abbiamo ricevuto la tua richiesta.");
 
   // ---- intestazione
   $("n-tot").textContent = R.length;

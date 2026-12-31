@@ -13,8 +13,8 @@
 <meta property="og:url" content="https://segnalediavviso.it/">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Segnale di avviso","description":"Il calendario delle regate e veleggiate in Italia","inLanguage":"it"}</script>
 <link rel="preload" href="fonts/titillium-400-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="fonts.css?v=40">
-<link rel="stylesheet" href="style.css?v=40">
+<link rel="stylesheet" href="fonts.css?v=41">
+<link rel="stylesheet" href="style.css?v=41">
 </head>
 <body>
 <header class="barra">
@@ -382,6 +382,7 @@
     <label><span>Date 2027</span><input id="s-date" placeholder="Es. 27-29 marzo"></label>
     <label><span>Sito o bando</span><input id="s-sito" type="url" placeholder="https://"></label>
     <label><span>Email per risponderti*</span><input id="s-email" type="email" required></label>
+    <input id="s-azienda" class="trappola" tabindex="-1" autocomplete="off" aria-hidden="true">
     <p class="nota-privacy">Usiamo la tua email solo per risponderti sulla regata. <a href="privacy.html#moduli">Come trattiamo i dati</a></p>
     <div class="invio"><button type="submit" class="bottone">Invia la regata</button></div>
     <p class="esito" id="s-esito" role="status"></p>
@@ -392,6 +393,7 @@
   <form id="f-news" class="modulo">
     <label><span>Nome*</span><input id="n-nome" required autocomplete="given-name"></label>
     <label><span>Email*</span><input id="n-email" type="email" required autocomplete="email"></label>
+    <input id="n-azienda" class="trappola" tabindex="-1" autocomplete="off" aria-hidden="true">
     <label class="spunta consenso"><input type="checkbox" id="n-consenso" required><span>Voglio ricevere la newsletter. Posso cancellarmi quando voglio con il link in fondo a ogni email. <a href="privacy.html#moduli">Come trattiamo i dati</a></span></label>
     <div class="invio"><button type="submit" class="bottone">Iscriviti</button></div>
     <p class="esito" id="n-esito" role="status"></p>
@@ -409,7 +411,7 @@
   <p>Quando una data 2027 non è ancora uscita la regata resta "da confermare": il periodo dell'edizione 2026 è solo un riferimento.</p>
   <p class="piede-link"><a href="domande.html">Domande sulle regate</a></p>
   <p class="piede-link"><a href="privacy.html">Privacy e cookie</a>. Questo sito non usa cookie. Conta le visite senza riconoscere chi entra.</p>
-  <p>Versione di prova. I moduli non inviano ancora nulla. Mappa indicativa, non per la navigazione: coste e confini di Stato da Natural Earth, confini regionali da openpolis su dati ISTAT (CC BY 4.0).</p>
+  <p>Versione di prova. Mappa indicativa, non per la navigazione: coste e confini di Stato da Natural Earth, confini regionali da openpolis su dati ISTAT (CC BY 4.0).</p>
 </footer>
 
 <dialog id="scheda" aria-labelledby="sk-nome">
@@ -417,12 +419,12 @@
   <div id="sk"></div>
 </dialog>
 
-<script src="mappa.js?v=40"></script>
-<script src="regate.js?v=40"></script>
-<script src="risultati.js?v=40"></script>
-<script src="app.js?v=40"></script>
-<script src="classifiche.js?v=40"></script>
-<script src="barche.js?v=40"></script>
+<script src="mappa.js?v=41"></script>
+<script src="regate.js?v=41"></script>
+<script src="risultati.js?v=41"></script>
+<script src="app.js?v=41"></script>
+<script src="classifiche.js?v=41"></script>
+<script src="barche.js?v=41"></script>
 <script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "3a9c0d5fcc32430bba62f5cd631ffbe4"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
