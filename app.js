@@ -125,7 +125,7 @@
     return `<li class="r${r.confermata && finita(r.date) ? " fatta" : ""}${annoRis ? " con-ris" : ""}" data-id="${esc(r.id)}">
       ${tessera(r)}
       <div><span class="r-cat" style="--c:${t.c}"><i></i>${esc(t.t)}</span>
-        <button type="button" class="r-nome" data-id="${esc(r.id)}">${esc(r.nome)}</button>
+        <a class="r-nome" href="regate/${esc(r.id)}.html">${esc(r.nome)}</a>
         <span class="r-luogo"><em>${esc(r.luogo)}</em>, ${esc(r.regione)}, ${esc(r.mare)}${quando ? `. ${esc(quando)}` : ""}</span>${linea}</div>
       <div class="r-tag">${tags}</div></li>`;
   };
@@ -294,7 +294,10 @@
   $("scheda").addEventListener("click", e => { if (e.target === $("scheda")) $("scheda").close(); });
   $("lista").addEventListener("click", e => {
     if (e.target.closest("[data-azzera]")) return azzera();
-    if (e.target.closest("a")) return;
+    // il nome e' un link alla pagina della regata (per i motori di ricerca): il clic normale apre la scheda
+    const a = e.target.closest("a");
+    if (a && (!a.matches(".r-nome") || e.ctrlKey || e.metaKey || e.shiftKey)) return;
+    if (a) e.preventDefault();
     const li = e.target.closest("[data-id]"); if (li) apri(li.dataset.id);
   });
   const daHash = () => { const h = location.hash.slice(1); if (h.startsWith("r-")) apri(h.slice(2)); };

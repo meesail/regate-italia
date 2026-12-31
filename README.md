@@ -9,7 +9,7 @@ Sito statico: `index.html`, `style.css`, `app.js`, `mappa.js` e `regate.js`.
 I file del foglio stanno in `data/`, che resta fuori dal repository perché contiene note interne.
 Il sito pubblica solo i campi pubblici: nome, porto, mare, tipo, distanza, date e sito ufficiale.
 
-Indirizzo: https://regate.michelelonghi.it (GitHub Pages, file `CNAME`).
+Indirizzo: https://segnalediavviso.it (GitHub Pages, file `CNAME`).
 
 ## Risultati delle edizioni concluse
 - Sorgente: `risultati.json` (dati pubblici, uno per regata e per anno: line honours, vincitore in compensato, link alla fonte). Campo facoltativo `nota` per le edizioni annullate o rinviate: la regata mostra la nota ma non conta tra quelle "con i risultati".
@@ -25,7 +25,16 @@ Indirizzo: https://regate.michelelonghi.it (GitHub Pages, file `CNAME`).
 - Nell'altura una barca si riconosce da nazione e numero velico, nelle vele d'epoca dal nome.
 
 - Immagine dell'adesivo: `img/adesivo-2027.webp`, in index.html e regolamento.html. Una per stagione.
+## Motori di ricerca e chat IA
+- Molti crawler delle chat IA non eseguono JavaScript. `python pagine_build.py` scrive quindi i dati nell'HTML: elenco in `index.html`, una pagina per regata in `regate/`, `domande.html`, `sitemap.xml` e `robots.txt`.
+- Va lanciato per ultimo dopo ogni modifica dei dati, e dopo aver alzato il `?v=N` in index.html. Non modificare a mano i file che genera.
+- Gli indirizzi vengono da `CNAME`. Quando cambia il dominio: aggiorna `CNAME`, poi rilancia il programma.
+- Se una regata cambia nome nel foglio, aggiungila a `ID_FISSI` in `build.py`: così l'indirizzo della sua pagina resta lo stesso.
 
 ## Statistiche delle visite
 - Cloudflare Web Analytics: lo script sta prima di `</body>` in `index.html`, `privacy.html` e `regolamento.html`. Ogni pagina nuova deve averlo.
 - Se cambia lo strumento, aggiorna la sezione "Come contiamo le visite" di `privacy.html` e il piede di `index.html`.
+
+## Cambio di dominio
+1. Aggiungi il dominio nuovo in Settings > Pages (aggiorna `CNAME`), poi `python pagine_build.py` e pubblica.
+2. `python reindirizzo_build.py regate.michelelonghi.it CARTELLA` prepara il sito che dal vecchio indirizzo manda al nuovo. Va in un secondo repository con Pages attivo e il vecchio dominio.
