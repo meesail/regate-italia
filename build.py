@@ -31,6 +31,7 @@ LUOGHI = {
     "Ancona": ("Ancona", "Marche", 13.50, 43.62),
     "Alassio": ("Alassio", "Liguria", 8.17, 44.00),
     "Anzio": ("Anzio", "Lazio", 12.63, 41.45),
+    "Nettuno": ("Nettuno", "Lazio", 12.66, 41.45),
     "Bari": ("Bari", "Puglia", 16.87, 41.13),
     "Brindisi": ("Brindisi", "Puglia", 17.95, 40.64),
     "Caorle": ("Caorle", "Veneto", 12.88, 45.60),
@@ -125,7 +126,8 @@ def organizzatore(testo):
 
 # equipaggi ammessi, dove il nome e "Double Handed" del foglio non bastano
 EQUIPAGGI_FIX = {
-    "Roma / Riva per Tutti": ["X1", "X2", "Xtutti"],  # dal 2027 Roma Sailing Week: Roma per Uno, per Due, per Tutti
+    "Roma X Uno Due Tutti": ["X1", "X2", "Xtutti"],  # Roma Sailing Week 2027: solitario, doppio, equipaggio
+    "Riva X Uno Due Tutti": ["X1", "X2", "Xtutti"],
     "Regata Accademia Navale - RAN 630": ["X1", "X2", "Xtutti"],  # nel 2026 anche solitari in classe IRC
     "Carthago Dilecta Est": ["X1", "X2", "Xtutti"],  # bandi 2026 distinti per X1 e per X2/equipaggio
     "Trofeo Miramare": ["X2"],  # bando 2026: solo ORC Double Handed
@@ -155,6 +157,8 @@ ID_FISSI = {
     "Ionio e Isole Sicilia e Sardegna": "isole-sicilia-e-sardegna",
     "Fiumicino - Giannutri - Fiumicino": "fiumicino-giannutri",
     "Italian Cup - Camp. d'Area Alto Adriatico": "italian-cup",
+    # la vecchia "Roma / Riva per Tutti": il risultato 2026 (Viva Malta, 540 miglia) e' della Roma, non della Riva
+    "Roma X Uno Due Tutti": "roma-riva-per-tutti",
 }
 
 
