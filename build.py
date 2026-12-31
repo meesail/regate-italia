@@ -2,7 +2,7 @@
 
 Ingresso (in data/):
   foglio-valori.json  risultato di get_values  calendario!A1:Q (tutte le righe)
-  foglio-link.json    risultato di get_spreadsheet, colonna "Link Ufficiale" (M, da M2 in giu': hyperlink)
+  foglio-link.json    risultato di get_spreadsheet, colonna "Link Ufficiale" (N, da N2 in giu': hyperlink)
 Uscita:
   regate.js           window.REGATE = [...]  (solo campi pubblici)
 
@@ -10,7 +10,7 @@ Le colonne si riconoscono dal titolo nella prima riga, non dalla posizione.
 Escluse di proposito: Note e Partecipazioni.
 Coefficiente: dal 25/12/2026 e' la colonna "Coefficiente sito" del foglio, che Michele modifica a mano.
 "Categoria" (F) contiene il gruppo della scheda.
-"Organizzatore" (Q) dal 31/12/2026: circoli che organizzano. Vuota = non trovato: il nome non si ricava piu' dal testo del link.
+"Organizzatore" (M, prima del link) dal 31/12/2026: circoli che organizzano. Vuota = non trovato: il nome non si ricava piu' dal testo del link.
 Il coefficiente dal 27/12/2026 sta in H, accanto a "Coefficiente" (G, FIV/UVAI), che non si usa piu'. Se la cella e' vuota vale la regola di base:
 veleggiata 1, regata a bastone 2, altura <50 mn 2,5, 50-99 3, 100-199 4, da 200 in su 5.
 Le date 2027 non si deducono mai: se "Data prevista 2027" e' vuota la regata e' "da confermare".
