@@ -13,8 +13,8 @@
 <meta property="og:url" content="https://segnalediavviso.it/">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Segnale di avviso","description":"Il calendario delle regate e veleggiate in Italia","inLanguage":"it"}</script>
 <link rel="preload" href="fonts/titillium-400-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="fonts.css?v=43">
-<link rel="stylesheet" href="style.css?v=43">
+<link rel="stylesheet" href="fonts.css?v=44">
+<link rel="stylesheet" href="style.css?v=44">
 </head>
 <body>
 <header class="barra">
@@ -422,17 +422,19 @@
   <p>Versione di prova. Mappa indicativa, non per la navigazione: coste e confini di Stato da Natural Earth, confini regionali da openpolis su dati ISTAT (CC BY 4.0).</p>
 </footer>
 
+<div class="su"><a href="#" aria-label="Torna in cima" title="Torna in cima"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 20V5M5 12l7-7 7 7" fill="none" stroke="currentColor" stroke-width="2"/></svg></a></div>
+
 <dialog id="scheda" aria-labelledby="sk-nome">
   <form method="dialog"><button class="chiudi" aria-label="Chiudi la scheda">×</button></form>
   <div id="sk"></div>
 </dialog>
 
-<script src="mappa.js?v=43"></script>
-<script src="regate.js?v=43"></script>
-<script src="risultati.js?v=43"></script>
-<script src="app.js?v=43"></script>
-<script src="classifiche.js?v=43"></script>
-<script src="barche.js?v=43"></script>
+<script src="mappa.js?v=44"></script>
+<script src="regate.js?v=44"></script>
+<script src="risultati.js?v=44"></script>
+<script src="app.js?v=44"></script>
+<script src="classifiche.js?v=44"></script>
+<script src="barche.js?v=44"></script>
 <script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "3a9c0d5fcc32430bba62f5cd631ffbe4"}'></script><!-- End Cloudflare Web Analytics -->
 </body>

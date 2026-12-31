@@ -324,3 +324,14 @@ dialog::backdrop{background:rgba(19,48,74,.6)}
 @media(prefers-reduced-motion:no-preference){.r,.chip span,.bottone{transition:background .15s,color .15s}}
 .modulo .trappola{display:none}
 .bottone:disabled{opacity:.5;cursor:default}
+
+/* torna in cima: il binario parte una schermata e un quarto piu' in basso, quindi il pulsante compare solo dopo aver
+   scorso un po' e poi resta fermo in basso a destra; nelle pagine corte non compare. Senza JavaScript. */
+body{position:relative}
+.su{position:absolute;top:125vh;bottom:0;right:16px;z-index:3;overflow:clip;pointer-events:none}
+.su a{position:sticky;top:calc(100vh - 64px);top:calc(100dvh - 64px);display:grid;place-items:center;width:48px;height:48px;margin-bottom:16px;
+  border:1px solid var(--notte);border-radius:2px;background:var(--fondo);color:var(--notte);pointer-events:auto}
+.su a:hover{background:var(--notte);color:#fff;border-color:#fff}
+.su a:focus-visible{outline-offset:-5px}
+@media(max-width:960px){.piede{padding-bottom:88px}}
+@media print{.su{display:none}}
