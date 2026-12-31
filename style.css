@@ -63,6 +63,20 @@ button,input,select{font:inherit;font-size:16px}
 .cerca input{width:100%;max-width:460px;min-height:48px;border:0;border-bottom:1px solid var(--notte);background:transparent;color:var(--notte);padding:8px 0;font-size:18px}
 .cerca input::placeholder{color:#8a96a3}
 .cerca input:focus{outline:none;border-bottom-width:2px}
+/* primi risultati sotto il campo: solo dove il calendario e' lontano (telefono e tablet) */
+.q-esito{display:none}
+@media(max-width:960px){
+  .q-esito:not([hidden]){display:block;margin-top:14px}
+  .q-quanti{margin:0 0 6px;font-weight:600;color:var(--notte)}
+  .q-quanti span{font-weight:400;color:var(--testo)}
+  .q-esito ul{list-style:none;margin:0 0 14px;padding:0;border-top:1px solid var(--riga)}
+  .q-esito li{border-bottom:1px solid var(--riga)}
+  .q-esito a{display:block;padding:10px 0;text-decoration:none;color:var(--notte);line-height:1.3}
+  .q-esito a b{display:block;font-size:17px;font-weight:600}
+  .q-esito a span{font-size:15px;color:var(--testo)}
+}
+.stato:focus{outline:none}
+.r-org{display:block;font-size:15px;color:var(--testo);margin-top:2px}
 /* la cartina sale appena sotto la testata (i richiami di Trieste restano visibili) e sborda un poco a destra; i lati sfumano nello sfondo */
 .mappa{margin:-64px calc(-1 * clamp(0px, var(--largo) - 30px, 90px)) 0 0}
 .mappa svg{display:block;width:100%;height:auto;

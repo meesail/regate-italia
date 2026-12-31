@@ -1,7 +1,7 @@
 """Genera regate.js (dati pubblici del sito) dal foglio "Calendario regate".
 
 Ingresso (in data/):
-  foglio-valori.json  risultato di get_values  calendario!A1:P (tutte le righe)
+  foglio-valori.json  risultato di get_values  calendario!A1:Q (tutte le righe)
   foglio-link.json    risultato di get_spreadsheet, colonna "Link Ufficiale" (M, da M2 in giu': hyperlink)
 Uscita:
   regate.js           window.REGATE = [...]  (solo campi pubblici)
@@ -10,6 +10,7 @@ Le colonne si riconoscono dal titolo nella prima riga, non dalla posizione.
 Escluse di proposito: Note e Partecipazioni.
 Coefficiente: dal 25/12/2026 e' la colonna "Coefficiente sito" del foglio, che Michele modifica a mano.
 "Categoria" (F) contiene il gruppo della scheda.
+"Organizzatore" (Q) dal 31/12/2026: circoli che organizzano. Vuota = non trovato: il nome non si ricava piu' dal testo del link.
 Il coefficiente dal 27/12/2026 sta in H, accanto a "Coefficiente" (G, FIV/UVAI), che non si usa piu'. Se la cella e' vuota vale la regola di base:
 veleggiata 1, regata a bastone 2, altura <50 mn 2,5, 50-99 3, 100-199 4, da 200 in su 5.
 Le date 2027 non si deducono mai: se "Data prevista 2027" e' vuota la regata e' "da confermare".
@@ -105,23 +106,6 @@ LINK_DA_TESTO = {
     "Yacht Club Monfalcone": "https://www.ycmonfalcone.com/",
     "Yacht Club Adriaco": "https://ycadriaco.it/",
 }
-
-
-# testo del link -> nome pulito del circolo (i testi che sono solo il nome della regata si scartano)
-ORGANIZZA_FIX = {
-    "Est105 - Cus Bari | Ex Nihil Per Aspera Ad Multa": "CUS Bari",
-    "Home | Sezione Lni Di TARANTO": "Lega Navale Italiana, sezione di Taranto",
-    "club amici della vela": "Club Amici della Vela",
-    "YACHT CLUB LIGNANO": "Yacht Club Lignano",
-    "yacht club parma": "Yacht Club Parma",
-    "Triestina della Vela": "Società Triestina della Vela",
-}
-PAROLE_CIRCOLO = ("club", "circolo", "lega navale", "yacht", "società", "compagnia", "cus ")
-
-
-def organizzatore(testo):
-    t = ORGANIZZA_FIX.get(testo, testo)
-    return t if any(k in t.lower() for k in PAROLE_CIRCOLO) else ""
 
 
 # equipaggi ammessi, dove il nome e "Double Handed" del foglio non bastano
@@ -255,7 +239,7 @@ def distanza(t):
 
 # titoli delle colonne del foglio, nell'ordine usato in main()
 COLONNE = ["Regata / Evento", "Distanza NM", "Località", "Mare", "Double Handed", "Categoria", "Coefficiente",
-           "MESE", "Data Prevista 2026", "Data prevista 2027", "Note", "Link Ufficiale", "Coefficiente sito"]
+           "MESE", "Data Prevista 2026", "Data prevista 2027", "Note", "Link Ufficiale", "Coefficiente sito", "Organizzatore"]
 
 
 def main():
@@ -281,7 +265,6 @@ def main():
             url = testo
         if not url:
             url = LINK_DA_TESTO.get(testo, "")
-        organizza = "" if testo.startswith("http") else organizzatore(testo)
         d27 = date_da(r[9], 2027)
         d26 = date_da(r[8], 2026)
         rif = d27 or d26
@@ -315,7 +298,7 @@ def main():
             "date": [[a.isoformat(), b.isoformat()] for a, b in d27],
             "date2026": [[a.isoformat(), b.isoformat()] for a, b in d26],
             "mese": m, "giorno": g,
-            "url": url, "organizza": organizza,
+            "url": url, "organizza": pulisci(r[13]),
         })
     regate.sort(key=lambda x: (x["mese"], x["giorno"], x["nome"]))
     meta = {"controllo": CONTROLLO, "totale": len(regate),

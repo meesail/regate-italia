@@ -13,8 +13,8 @@
 <meta property="og:url" content="https://segnalediavviso.it/">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Segnale di avviso","description":"Il calendario delle regate e veleggiate in Italia","inLanguage":"it"}</script>
 <link rel="preload" href="fonts/titillium-400-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="fonts.css?v=42">
-<link rel="stylesheet" href="style.css?v=42">
+<link rel="stylesheet" href="fonts.css?v=43">
+<link rel="stylesheet" href="style.css?v=43">
 </head>
 <body>
 <header class="barra">
@@ -40,10 +40,13 @@
       <p><b id="n-tot">199</b> eventi in calendario</p>
       <p><b id="n-conf">155</b> con la data 2027 già confermata</p>
     </div>
-    <label class="cerca">
-      <span>Cerca una regata, un porto o un circolo</span>
-      <input id="q" type="search" placeholder="Es. Caorle, Giraglia, veleggiata" autocomplete="off">
-    </label>
+    <form id="f-cerca" role="search">
+      <label class="cerca">
+        <span>Cerca una regata, un porto o un circolo</span>
+        <input id="q" type="search" enterkeyhint="search" placeholder="Es. Caorle, Giraglia, veleggiata" autocomplete="off">
+      </label>
+      <div id="q-esito" class="q-esito" hidden></div>
+    </form>
   </div>
   <figure class="mappa">
     <svg id="mappa" role="img" aria-labelledby="mappa-t"><title id="mappa-t">Cartina dell'Italia con i porti di partenza delle regate</title></svg>
@@ -94,7 +97,7 @@
     <label class="spunta"><input type="checkbox" id="ris"><span>Con i risultati 2026</span></label>
     <div class="colonne" aria-hidden="true"><span></span><span></span><div class="r-tag"><span class="c-ris">Risultati</span><span>Equipaggio</span><span class="c-mn">Miglia e coeff.</span></div></div>
   </form>
-  <div class="stato" aria-live="polite">
+  <div class="stato" aria-live="polite" tabindex="-1">
     <p id="conta"></p>
     <p id="luogo-attivo" hidden></p>
     <button type="button" id="azzera" class="testo">Azzera i filtri</button>
@@ -424,12 +427,12 @@
   <div id="sk"></div>
 </dialog>
 
-<script src="mappa.js?v=42"></script>
-<script src="regate.js?v=42"></script>
-<script src="risultati.js?v=42"></script>
-<script src="app.js?v=42"></script>
-<script src="classifiche.js?v=42"></script>
-<script src="barche.js?v=42"></script>
+<script src="mappa.js?v=43"></script>
+<script src="regate.js?v=43"></script>
+<script src="risultati.js?v=43"></script>
+<script src="app.js?v=43"></script>
+<script src="classifiche.js?v=43"></script>
+<script src="barche.js?v=43"></script>
 <script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "3a9c0d5fcc32430bba62f5cd631ffbe4"}'></script><!-- End Cloudflare Web Analytics -->
 </body>

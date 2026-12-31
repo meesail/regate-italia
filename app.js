@@ -64,8 +64,20 @@
   const regioni = [...new Set(R.map(r => r.regione))].sort((a, b) => a.localeCompare(b, "it"));
   $("regione").insertAdjacentHTML("beforeend", regioni.map(g => `<option>${esc(g)}</option>`).join(""));
 
-  const norm = s => String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
-  const passa = r => {
+  const norm = s => String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[\u2018\u2019]/g, "'");
+  // sigle dei circoli: "Circolo Velico Ravennate" si trova anche con cv e cvr, la Lega Navale Italiana con lni
+  const sigle = testo => new Set(String(testo || "").split(/[,:]/).flatMap(p => [p, ...p.split(/ e /)]).flatMap(p => {
+    const s = (p.match(/(?<![\p{L}'])\p{Lu}/gu) || []).join("").toLowerCase(); return [s, s.slice(0, 2), /lega navale/i.test(p) ? "lni" : ""]; }).filter(s => s.length > 1));
+  const indice = new Map(R.map(r => [r, { sigle: sigle(r.organizza), organizza: norm(r.organizza || ""),
+    testo: norm([r.nome, r.luogo, r.regione, r.mare, r.categoria, r.organizza, tipoDi(r.tipo).t, r.url].join(" ")) }]));
+  const trova = r => {
+    const q = norm(stato.q).replace(/\s+/g, " "); if (!q) return true;
+    const x = indice.get(r);
+    // il nome di un circolo scritto per intero si cerca cosi' com'e': "yacht club italiano" non deve prendere ogni yacht club con un campionato italiano
+    if (q.includes(" ") && R.some(y => indice.get(y).organizza.includes(q))) return x.testo.includes(q);
+    return q.split(" ").every(w => x.testo.includes(w) || x.sigle.has(w));
+  };
+  const passaFiltri = r => {
     if (stato.tipi.size && !stato.tipi.has(r.tipo)) return false;
     if (stato.mare && r.mare !== stato.mare) return false;
     if (stato.regione && r.regione !== stato.regione) return false;
@@ -79,12 +91,9 @@
       if (stato.dist === "m" && (r.mn < 50 || r.mn >= 150)) return false;
       if (stato.dist === "l" && r.mn < 150) return false;
     }
-    if (stato.q) {
-      const h = norm([r.nome, r.luogo, r.regione, r.mare, r.categoria, r.organizza, tipoDi(r.tipo).t, r.url].join(" "));
-      if (!norm(stato.q).split(/\s+/).every(w => h.includes(w))) return false;
-    }
     return true;
   };
+  const passa = r => trova(r) && passaFiltri(r);
 
   const leggi = () => {
     stato.q = $("q").value.trim();
@@ -100,6 +109,7 @@
   };
 
   // ---- lista
+  const quanti = n => `${n} ${n === 1 ? "evento" : "eventi"}`;
   let visibili = [];
   const GIORNI = ["dom", "lun", "mar", "mer", "gio", "ven", "sab"];
   const tessera = r => {
@@ -126,7 +136,7 @@
       ${tessera(r)}
       <div><span class="r-cat" style="--c:${t.c}"><i></i>${esc(t.t)}</span>
         <a class="r-nome" href="regate/${esc(r.id)}.html">${esc(r.nome)}</a>
-        <span class="r-luogo"><em>${esc(r.luogo)}</em>, ${esc(r.regione)}, ${esc(r.mare)}${quando ? `. ${esc(quando)}` : ""}</span>${linea}</div>
+        <span class="r-luogo"><em>${esc(r.luogo)}</em>, ${esc(r.regione)}, ${esc(r.mare)}${quando ? `. ${esc(quando)}` : ""}</span>${stato.q && r.organizza ? `<span class="r-org">Organizza: ${esc(r.organizza)}</span>` : ""}${linea}</div>
       <div class="r-tag">${tags}</div></li>`;
   };
 
@@ -135,7 +145,7 @@
     const nConf = visibili.filter(r => r.confermata).length, nRis = visibili.filter(conRis).length;
     $("conta").textContent = (visibili.length === R.length
       ? `Tutti i ${R.length} eventi, ${nConf} con data confermata`
-      : `${visibili.length} eventi su ${R.length}, ${nConf} con data confermata`) + (nRis ? `, ${nRis} con i risultati` : "");
+      : `${quanti(visibili.length)} su ${R.length}, ${nConf} con data confermata`) + (nRis ? `, ${nRis} con i risultati` : "");
     const la = $("luogo-attivo");
     la.hidden = !stato.luogo;
     if (stato.luogo) la.innerHTML = `Solo da ${esc(stato.luogo)} <button type="button" class="testo" id="via-luogo">Mostra tutti i porti</button>`;
@@ -150,6 +160,25 @@
       }).join("");
     }
     marca();
+    anteprima();
+  };
+
+  // ---- primi risultati sotto il campo di ricerca: su telefono il calendario e' molte schermate piu' in basso
+  const PRIMI = 5;
+  const anteprima = () => {
+    const box = $("q-esito");
+    box.hidden = !stato.q;
+    if (!stato.q) { box.innerHTML = ""; return; }
+    const n = visibili.length, nascosti = R.filter(trova).length - n;
+    box.innerHTML = `<p class="q-quanti">${n ? quanti(n) : "Nessuna regata trovata"}${nascosti ? ` <span>${n ? "e " : ""}${quanti(nascosti)} fuori dai filtri scelti</span> <button type="button" class="testo" data-togli-filtri>Togli i filtri</button>` : ""}</p>` +
+      (n ? `<ul>${visibili.slice(0, PRIMI).map(r => `<li><a href="regate/${esc(r.id)}.html" data-id="${esc(r.id)}"><b>${esc(r.nome)}</b><span>${esc(r.confermata ? intervallo(r.date[0]) + (r.date.length > 1 ? ` e altre ${r.date.length - 1} date` : "") : "data da confermare")}, ${esc(r.luogo)}</span></a></li>`).join("")}</ul>
+      <button type="button" class="bottone" data-vai>${n > PRIMI ? `Vedi tutti i ${n} eventi` : "Vedi nel calendario"}</button>` : "");
+  };
+  const aiRisultati = () => {
+    const st = document.querySelector(".stato");
+    // da 900px i filtri restano in alto e coprirebbero il conteggio: ci si ferma ai filtri
+    (matchMedia("(min-width:900px)").matches ? $("filtri") : st).scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+    st.focus({ preventScroll: true }); // chiude anche la tastiera del telefono
   };
 
   // ---- mappa (dati veri in mappa.js: coste e confini), disegno piatto e chiaro come i programmi CAI
@@ -308,9 +337,15 @@
   $("gruppi").addEventListener("change", leggi);
   $("filtri").addEventListener("submit", e => e.preventDefault());
   $("q").addEventListener("input", leggi);
-  const azzera = () => {
-    $("filtri").reset(); TIPI.forEach(t => { $("t-" + t.k).checked = false; }); $("q").value = ""; stato.luogo = ""; leggi();
-  };
+  const togliFiltri = () => { $("filtri").reset(); TIPI.forEach(t => { $("t-" + t.k).checked = false; }); stato.luogo = ""; leggi(); };
+  const azzera = () => { $("q").value = ""; togliFiltri(); };
+  $("f-cerca").addEventListener("submit", e => { e.preventDefault(); leggi(); if (stato.q) aiRisultati(); });
+  $("q-esito").addEventListener("click", e => {
+    if (e.target.closest("[data-vai]")) return aiRisultati();
+    if (e.target.closest("[data-togli-filtri]")) { togliFiltri(); return $("q").focus(); }
+    const a = e.target.closest("[data-id]");
+    if (a && !(e.ctrlKey || e.metaKey || e.shiftKey)) { e.preventDefault(); apri(a.dataset.id); }
+  });
   $("azzera").addEventListener("click", azzera);
   $("luogo-attivo").addEventListener("click", e => { if (e.target.id === "via-luogo") { stato.luogo = ""; disegna(); } });
   // I moduli passano da uno script Google che li manda per email alla redazione
