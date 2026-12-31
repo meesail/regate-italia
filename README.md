@@ -9,7 +9,7 @@ Sito statico: `index.html`, `style.css`, `app.js`, `mappa.js` e `regate.js`.
 I file del foglio stanno in `data/`, che resta fuori dal repository perché contiene note interne.
 Il sito pubblica solo i campi pubblici: nome, porto, mare, tipo, distanza, date e sito ufficiale.
 
-Indirizzo: https://regate.michelelonghi.it (GitHub Pages, file `CNAME`).
+Indirizzo: https://segnalediavviso.it (GitHub Pages, file `CNAME`).
 
 ## Risultati delle edizioni concluse
 - Sorgente: `risultati.json` (dati pubblici, uno per regata e per anno: line honours, vincitore in compensato, link alla fonte). Campo facoltativo `nota` per le edizioni annullate o rinviate: la regata mostra la nota ma non conta tra quelle "con i risultati".
