@@ -31,7 +31,7 @@ Indirizzo: https://segnalediavviso.it (GitHub Pages, file `CNAME`).
 - Gli indirizzi vengono da `CNAME`. Quando cambia il dominio: aggiorna `CNAME`, poi rilancia il programma.
 - Se una regata cambia nome nel foglio, aggiungila a `ID_FISSI` in `build.py`: così l'indirizzo della sua pagina resta lo stesso.
 
-`google1fcc4d75a4929595.html` dimostra a Google Search Console che il sito è nostro: non va cancellato.
+`google1fcc4d75a4929595.html` e `BingSiteAuth.xml` dimostrano a Google Search Console e a Bing Webmaster Tools che il sito è nostro: non vanno cancellati.
 
 ## Statistiche delle visite
 - Cloudflare Web Analytics: lo script sta prima di `</body>` in `index.html`, `privacy.html` e `regolamento.html`. Ogni pagina nuova deve averlo.
