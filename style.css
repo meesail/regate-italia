@@ -308,3 +308,5 @@ dialog::backdrop{background:rgba(19,48,74,.6)}
 .sk-doc small{color:var(--grigio);font-size:14px}
 .sk-nonris{border-left:3px solid #9aa7b5;padding:8px 14px;margin:0 0 20px;font-size:15px;color:var(--grigio)}
 @media(prefers-reduced-motion:no-preference){.r,.chip span,.bottone{transition:background .15s,color .15s}}
+.modulo .trappola{display:none}
+.bottone:disabled{opacity:.5;cursor:default}
