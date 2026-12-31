@@ -23,6 +23,7 @@ Corsivo 300 per i nomi dei mari sulla mappa.
 ## Elementi
 - **Titoli di sezione** centrati, con una grande parola in filigrana dietro (`data-filigrana`), al 6% di opacità.
 - **Pulsanti** a filo: bordo da 1px, angoli quasi vivi (2px), testo 14px grassetto. Al passaggio del mouse si riempiono di blu notte.
+- **Torna in cima** (`.su`): quadrato bianco a filo da 48px, in basso a destra. Compare dopo circa una schermata, in tutte le pagine.
 - **Moduli** con la sola riga sotto e l'etichetta sopra.
 - **Tessera data**: quadrato blu notte con giorno della settimana, giorno e mese. Le regate da confermare hanno la tessera tratteggiata grigia.
 - **Fila "prossime"**: data in rosso e titolo sotto, come la fila delle notizie di caibo.it.

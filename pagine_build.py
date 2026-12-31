@@ -108,6 +108,8 @@ def pagina(percorso, titolo, descrizione, corpo, dati=None):
   <p>Il calendario delle regate e veleggiate in Italia. Ultimo controllo delle date: {META['controllo']}.</p>
 </footer>
 
+<div class="su"><a href="#" aria-label="Torna in cima" title="Torna in cima"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 20V5M5 12l7-7 7 7" fill="none" stroke="currentColor" stroke-width="2"/></svg></a></div>
+
 {CONTATORE}
 </body>
 </html>

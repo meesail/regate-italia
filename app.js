@@ -371,6 +371,13 @@
   modulo("f-news", "n-esito", () => ({ modulo: "newsletter", nome: v("n-nome"), email: v("n-email"), consenso: $("n-consenso").checked ? "sì" : "", azienda: v("n-azienda") }),
     "Grazie, abbiamo ricevuto la tua richiesta.");
 
+  // torna in cima: senza JavaScript e' un link a "#"; qui lo scorrimento e' morbido e il fuoco torna alla testata
+  document.querySelector(".su a").addEventListener("click", e => {
+    e.preventDefault();
+    scrollTo({ top: 0, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+    document.querySelector(".marchio").focus({ preventScroll: true });
+  });
+
   // ---- intestazione
   $("n-tot").textContent = R.length;
   $("n-conf").textContent = R.filter(r => r.confermata).length;
